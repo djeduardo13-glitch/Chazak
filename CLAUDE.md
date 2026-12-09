@@ -29,6 +29,7 @@ Tutto è globale: ci sono centinaia di `onclick="..."` inline, sia nell'HTML sia
 
 - **Niente build step.** Solo file statici e `<script defer>` classici, **niente moduli ES** (gli onclick inline chiamano funzioni globali).
 - **Interfaccia in portoghese**, compresi testi, messaggi e dialoghi.
+- **Gli eventi dell'agenda non stanno nel codice** (dalla v5.10.0): vivono solo nei dati dell'utente (`db.eventos` → Gist/JSON). I calendari nuovi si aggiungono con un file JSON da importare, non con liste nel codice.
 - **Mai dati personali di minori nel codice** (nomi, date, contatti…). La repo è pubblica: i dati arrivano solo da Gist privato o backup JSON. Per i test usare solo dati fittizi.
 - Token GitHub, password e chiavi segrete non vanno **mai** nel codice né nella repo.
 - **A ogni release** aumentare `CACHE_NAME` in `sw.js` e aggiornare la stessa versione nella scheda Dados (`index.html`) e nel nome del file di export (`js/dados.js`, `Chazak_backup_…_(vX.Y.Z).json`). Gli utenti ricevono i file nuovi **solo** quando cambia `CACHE_NAME`. Ogni file nuovo va aggiunto a `PRECACHE` in `sw.js`, e anche al tag `<script defer>` in `index.html` se è JS.

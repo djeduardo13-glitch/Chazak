@@ -5,7 +5,7 @@
 // Os ficheiros da app só são atualizados nos utilizadores quando
 // CACHE_NAME muda. Ficheiro novo na app → acrescentar a PRECACHE.
 // ══════════════════════════════════════════
-const CACHE_NAME = 'chazak-cache-v5.9.0';
+const CACHE_NAME = 'chazak-cache-v5.10.0';
 
 // Todos os ficheiros da app. São guardados juntos, da mesma versão,
 // para nunca misturar um index.html antigo com JS/CSS novos (ou vice-versa).
