@@ -1,7 +1,9 @@
 # Chazak — Roadmap verso l'app multi-cooperatore
 
 > Documento di lavoro per le prossime sessioni. Leggere prima `CLAUDE.md` (struttura e regole del progetto).
-> Ultimo aggiornamento: 20 ottobre 2026.
+> Ultimo aggiornamento: 3 dicembre 2026.
+
+> ⚠️ **3/12/2026 — Supabase rimosso (v5.9.0).** Eduardo ha deciso di tornare all'app personale senza backend: dati nel `localStorage`, backup manuale su Gist ed export JSON. Il piano multi-cooperatore qui sotto (sezioni 1–4, fasi D–G) è **sospeso**: senza un backend i dati non si possono condividere tra più persone. Resta qui come riferimento, nel caso si riprenda in futuro.
 
 ## Come lavorare con Eduardo (importante)
 
@@ -16,12 +18,9 @@
 ## Dove siamo
 
 - **v5.8.0 online.** La Fase 1 (divisione di `index.html` in `css/` + `js/`) è completata e verificata.
-- **Supabase attivo** (`https://lqrmnkbcahtxhvxpgjag.supabase.co`, regione UE):
-  - tabella `public.backups` (`user_id`, `dati` jsonb, `updated_at`) con RLS "solo il proprio": ogni account vede solo la propria riga;
-  - l'app si sincronizza da sola salvando tutto il db dell'utente in quella riga (`js/nuvem.js`);
-  - iscrizioni pubbliche **disattivate**: gli account li crea Eduardo dal pannello;
-  - "Esponi automaticamente le nuove tabelle" **disattivato** → ogni nuova tabella richiede `GRANT` espliciti. "RLS automatico" è attivo.
-- Restano il backup su Gist (manuale) e l'export JSON come copie di sicurezza.
+- **v5.9.0:** Supabase rimosso dall'app (`js/nuvem.js` eliminato, riquadro "Nuvem" tolto da Dados, all'avvio si cancellano le chiavi `chazak_sb_*`). La schermata "Bem-vindo" di un dispositivo vuoto torna a proporre Gist (token) o import JSON.
+- Backup: **Gist privato (manuale)** ed **export JSON**.
+- Il progetto Supabase (`lqrmnkbcahtxhvxpgjag`) va eliminato da Eduardo dal pannello, **dopo** aver verificato il backup Gist, perché contiene ancora una copia dei dati dei ragazzi.
 
 ## Obiettivo
 
@@ -68,8 +67,8 @@ Regole che valgono ovunque:
 
 ### 5. Dominio
 - Un indirizzo più ufficiale di `djeduardo13-glitch.github.io/Chazak`. Nome ancora da scegliere: aiutare a sceglierlo spiegando estensioni (.app, .it, .org…), costi indicativi e dove comprarlo.
-- Guida passo per passo: acquisto, record DNS (A e CNAME per GitHub Pages), Custom domain ed Enforce HTTPS su GitHub, verifica del dominio, aggiornamento di Site URL e Redirect URLs in Supabase Auth.
-- Cambiando indirizzo l'app installata va reinstallata e il localStorage riparte vuoto; con il login i dati tornano dalla nuvola. Va fatto **prima** di dare l'app agli altri.
+- Guida passo per passo: acquisto, record DNS (A e CNAME per GitHub Pages), Custom domain ed Enforce HTTPS su GitHub, verifica del dominio.
+- Cambiando indirizzo l'app installata va reinstallata e il localStorage riparte vuoto: **prima** fare "Backup no Gist" dal vecchio indirizzo, poi sul nuovo usare "Carregar do Gist" nella schermata Bem-vindo.
 
 ### 6. Privacy
 - ✅ **Fatto il 20/10/2026.** I dati dei ragazzi (62 nomi con categoria e compleanno) erano in 37 dei 54 commit vecchi. Scelta fatta: **repo ricreata da zero** (non `git filter-repo`, perché le PR conservavano la storia vecchia e GitHub non permette di cancellarle da soli). La repo nuova ha lo stesso nome, quindi stesso indirizzo e stessi dati sui telefoni, e parte da un solo commit "Chazak v5.8.0". Verificato che i commit vecchi e le PR #1/#2 non sono più raggiungibili.
@@ -93,10 +92,10 @@ Regole che valgono ovunque:
 | A | Salvare questo riassunto in `docs/ROADMAP.md` | ✅ fatto |
 | B | Pulizia della cronologia (privacy) | ✅ fatto (repo ricreata) |
 | C | Dominio | da fare |
-| D | Database: tabelle e RLS | da fare |
-| E | Migrazione dei dati di Eduardo | da fare |
-| F | App: login, permessi, autore, note private, cestino, password, pagina Membros | da fare |
-| G | Test con una persona di fiducia, poi con tutti | da fare |
+| D | Database: tabelle e RLS | ⏸ sospeso (Supabase rimosso) |
+| E | Migrazione dei dati di Eduardo | ⏸ sospeso |
+| F | App: login, permessi, autore, note private, cestino, password, pagina Membros | ⏸ sospeso |
+| G | Test con una persona di fiducia, poi con tutti | ⏸ sospeso |
 | H | Piccoli miglioramenti | da fare |
 
 Ogni release aumenta `CACHE_NAME` e la versione, come dice `CLAUDE.md`.

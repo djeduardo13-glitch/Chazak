@@ -19,13 +19,15 @@
       });
     }
 
+    // Restos da sincronização Supabase (removida na v5.9.0): apaga a sessão guardada
+    ['chazak_sb_session','chazak_sb_remote_ts','chazak_sb_dirty','chazak_sb_last_sync']
+      .forEach(k => { try { localStorage.removeItem(k); } catch {} });
+
     loadDB();
-    _sbSuspendDirty = true;   // ajustes automáticos de arranque não são alterações do utilizador
     initLuoghi();
     initJovens();
     migrarViagensEncontrosParaId();
     initEventos();
-    _sbSuspendDirty = false;
     setHeaderDate();
     renderCalendar();
     renderPlanner();
@@ -35,8 +37,6 @@
     atualizarBadgeAniversarios();
     // Start on Agenda (home)
     switchTab('agenda');
-    sbRenderStatus();
     mostrarBoasVindasSeVazio();
-    sbSincronizar();
   });
 

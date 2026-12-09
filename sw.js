@@ -5,7 +5,7 @@
 // Os ficheiros da app só são atualizados nos utilizadores quando
 // CACHE_NAME muda. Ficheiro novo na app → acrescentar a PRECACHE.
 // ══════════════════════════════════════════
-const CACHE_NAME = 'chazak-cache-v5.8.0';
+const CACHE_NAME = 'chazak-cache-v5.9.0';
 
 // Todos os ficheiros da app. São guardados juntos, da mesma versão,
 // para nunca misturar um index.html antigo com JS/CSS novos (ou vice-versa).
@@ -18,7 +18,6 @@ const PRECACHE = [
   './js/agenda.js',
   './js/biblia.js',
   './js/gist.js',
-  './js/nuvem.js',
   './js/dados.js',
   './js/navegacao.js',
   './js/boot.js',
@@ -64,7 +63,7 @@ function semLigacao() {
 //   sem atualização em segundo plano (evita misturar versões).
 // • Outros pedidos do mesmo domínio → rede primeiro, cache como reserva.
 // Nunca intercepta pedidos a outros domínios (GitHub API do Gist,
-// Supabase, Google Fonts, etc.) — esses vão sempre direto à rede.
+// Google Fonts, etc.) — esses vão sempre direto à rede.
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 

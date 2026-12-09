@@ -482,7 +482,7 @@
         }
       }
     }
-    if (ok) { _avisoMemoriaMostrado = false; sbMarcarAlterado(); }
+    if (ok) _avisoMemoriaMostrado = false;
     // Only update stats if DOM is ready
     if (document.readyState === 'complete' || document.readyState === 'interactive') { updateStats(); atualizarBadgeAniversarios(); }
     return ok;

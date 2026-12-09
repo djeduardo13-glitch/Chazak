@@ -123,7 +123,7 @@
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     const today = new Date().toISOString().slice(0,10).replace(/-/g,'_');
-    a.download = `Chazak_backup_${today}_(v5.8.0).json`;
+    a.download = `Chazak_backup_${today}_(v5.9.0).json`;
     a.click();
   }
 
