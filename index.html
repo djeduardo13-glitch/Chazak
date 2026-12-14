@@ -69,6 +69,8 @@
           <div class="moc-stat"><div class="moc-stat-num" id="ms-ok">0</div><div class="moc-stat-label">Em dia</div></div>
         </div>
 
+        <button class="btn-outline" style="width:100%;margin-bottom:12px" onclick="openExportNomes()">📋 Lista de nomes para WhatsApp</button>
+
         <div class="search-wrap"><input type="text" id="moc-search" placeholder="Buscar jovem..." oninput="renderTracker()"></div>
 
         <div class="filter-row" style="margin-bottom:10px">
@@ -313,7 +315,7 @@
         <div class="card" style="display:flex;flex-direction:column;gap:8px">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:13px;color:var(--muted)">Versão</span>
-            <span style="font-size:13px;font-weight:500">5.10.0</span>
+            <span style="font-size:13px;font-weight:500">5.11.0</span>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center">
             <span style="font-size:13px;color:var(--muted)">Jovens ativos</span>
@@ -426,6 +428,38 @@
 <!-- ── MODAIS (fora do #app para evitar clipping) ── -->
 
 <!-- MODAL: NOVA / EDITAR IDEIA -->
+<!-- MODAL: EXPORTAR NOMES (WhatsApp) -->
+<div class="modal-overlay" id="modal-export-nomes">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Lista para WhatsApp</div>
+    <div class="form-field">
+      <label class="form-label">Quem</label>
+      <div class="filter-row" id="exp-quem">
+        <div class="filter-chip active" data-v="todos" onclick="setExportNomes('quem','todos')">Todos</div>
+        <div class="filter-chip" data-v="jovens" onclick="setExportNomes('quem','jovens')">Jovens +12</div>
+        <div class="filter-chip" data-v="criancas" onclick="setExportNomes('quem','criancas')">Crianças</div>
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Formato</label>
+      <div class="filter-row" id="exp-formato">
+        <div class="filter-chip active" data-v="nomes" onclick="setExportNomes('formato','nomes')">Só nomes</div>
+        <div class="filter-chip" data-v="idade" onclick="setExportNomes('formato','idade')">Nomes + idade</div>
+        <div class="filter-chip" data-v="grupos" onclick="setExportNomes('formato','grupos')">Por grupo</div>
+      </div>
+    </div>
+    <div class="form-field">
+      <label class="form-label">Pré-visualização <span id="exp-count" style="font-weight:400;color:var(--muted)"></span></label>
+      <textarea class="form-input" id="exp-preview" rows="9" readonly style="resize:vertical;font-family:inherit;font-size:13px;line-height:1.5"></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="copiarExportNomes()">📋 Copiar</button>
+      <button class="btn-save" style="background:#25D366;border-color:#25D366" onclick="enviarExportNomesWhatsApp()">💬 WhatsApp</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-ideia">
   <div class="modal-sheet">
     <div class="modal-handle"></div>

@@ -531,6 +531,99 @@
     return idade;
   }
 
+  // ── EXPORTAR NOMES (lista para WhatsApp) ──
+  // Só jovens ATIVOS. Três formatos: só nomes, nomes + idade, por grupo (categoria).
+  const EXP_GRUPOS = [
+    ['Jovem Moça', 'Moças +12'], ['Jovem Moço', 'Moços +12'],
+    ['Criança Menina', 'Meninas +6'], ['Criança Menino', 'Meninos +6'],
+    ['Menina menor de 6', 'Meninas -6'], ['Menino menor de 6', 'Meninos -6']
+  ];
+  const EXP_JOVENS = ['Jovem Moça', 'Jovem Moço'];
+  let expNomes = { quem: 'todos', formato: 'nomes' };
+
+  function openExportNomes() {
+    expNomes = { quem: 'todos', formato: 'nomes' };
+    ['quem', 'formato'].forEach(k => marcarChipExport(k));
+    renderExportNomes();
+    openModal('modal-export-nomes');
+  }
+
+  function setExportNomes(campo, valor) {
+    expNomes[campo] = valor;
+    marcarChipExport(campo);
+    renderExportNomes();
+  }
+
+  function marcarChipExport(campo) {
+    document.querySelectorAll(`#exp-${campo} .filter-chip`).forEach(c =>
+      c.classList.toggle('active', c.dataset.v === expNomes[campo]));
+  }
+
+  function textoExportNomes() {
+    let lista = (db.jovens || []).filter(j => j.ativo !== false);
+    if (expNomes.quem === 'jovens') lista = lista.filter(j => EXP_JOVENS.includes(j.cat));
+    if (expNomes.quem === 'criancas') lista = lista.filter(j => !EXP_JOVENS.includes(j.cat));
+    lista.sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+
+    const comIdade = j => {
+      const idade = calcIdade(j.aniv);
+      if (idade === null) return j.name;
+      if (idade === 0) {                       // bebés: mostra meses
+        const t = anivToTexto(j.aniv).split('/');
+        const hoje = new Date();
+        let meses = (hoje.getFullYear() - +t[2]) * 12 + (hoje.getMonth() - (+t[1] - 1));
+        if (hoje.getDate() < +t[0]) meses--;
+        meses = Math.max(meses, 0);
+        return `${j.name} — ${meses} ${meses === 1 ? 'mês' : 'meses'}`;
+      }
+      return `${j.name} — ${idade} ${idade === 1 ? 'ano' : 'anos'}`;
+    };
+    const titulo = { todos: 'Mocidade', jovens: 'Jovens', criancas: 'Crianças' }[expNomes.quem];
+    const hoje = new Date().toLocaleDateString('pt-BR');
+    const linhas = [`*${titulo} — ${lista.length} ativos* (${hoje})`, ''];
+
+    if (expNomes.formato === 'grupos') {
+      const conhecidas = EXP_GRUPOS.map(g => g[0]);
+      const grupos = [...EXP_GRUPOS, ['__outros__', 'Outros']];
+      grupos.forEach(([cat, label]) => {
+        const doGrupo = lista.filter(j => cat === '__outros__' ? !conhecidas.includes(j.cat) : j.cat === cat);
+        if (!doGrupo.length) return;
+        linhas.push(`*${label}* (${doGrupo.length})`);
+        doGrupo.forEach(j => linhas.push(`• ${comIdade(j)}`));
+        linhas.push('');
+      });
+    } else {
+      lista.forEach((j, i) => linhas.push(`${i + 1}. ${expNomes.formato === 'idade' ? comIdade(j) : j.name}`));
+    }
+    return { texto: linhas.join('\n').trim(), total: lista.length };
+  }
+
+  function renderExportNomes() {
+    const { texto, total } = textoExportNomes();
+    const prev = document.getElementById('exp-preview');
+    if (prev) prev.value = total ? texto : 'Nenhum jovem ativo neste grupo.';
+    const c = document.getElementById('exp-count');
+    if (c) c.textContent = `· ${total} ${total === 1 ? 'nome' : 'nomes'}`;
+  }
+
+  async function copiarExportNomes() {
+    const { texto, total } = textoExportNomes();
+    if (!total) return;
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      const prev = document.getElementById('exp-preview');
+      prev.removeAttribute('readonly'); prev.select(); document.execCommand('copy'); prev.setAttribute('readonly', '');
+    }
+    chzAlert('✅ Lista copiada! Agora é só colar no WhatsApp.');
+  }
+
+  function enviarExportNomesWhatsApp() {
+    const { texto, total } = textoExportNomes();
+    if (!total) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+  }
+
   // Converte qualquer formato de aniv para dd/mm/aaaa (texto editável)
   function anivToTexto(aniv) {
     if (!aniv) return '';
