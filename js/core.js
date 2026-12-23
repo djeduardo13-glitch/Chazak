@@ -14,6 +14,44 @@
   }
 
   // ══════════════════════════════════════════
+  // AJUDANTES VISUAIS — partes repetidas em todas as listas
+  // ══════════════════════════════════════════
+  // Ícone do conjunto definido no início do index.html (<symbol id="i-...">)
+  function ic(nome) {
+    return `<svg class="ic" aria-hidden="true"><use href="#i-${nome}"/></svg>`;
+  }
+  // Fundo claro + texto da mesma cor (cor em hexadecimal #rrggbb)
+  function corTile(cor) {
+    return `background:${cor}20;color:${cor}`;
+  }
+  // Quadradinho com o dia e o dia da semana. data = 'aaaa-mm-dd'
+  function dataTile(data, cor) {
+    const d = new Date(data + 'T00:00:00');
+    if (isNaN(d)) return `<div class="tile" style="${corTile(cor)}"><b>—</b></div>`;
+    const sem = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+    return `<div class="tile" style="${corTile(cor)}"><b>${d.getDate()}</b><span>${sem}</span></div>`;
+  }
+  // Botão ⋯ que mostra/esconde as ações (editar, apagar…) de um item da lista.
+  // Usar os dois dentro do mesmo elemento com class="item".
+  function acoesBtn() {
+    return `<button class="mais-btn" aria-label="Mais opções" aria-expanded="false" onclick="event.stopPropagation();toggleAcoes(this)">${ic('pontos')}</button>`;
+  }
+  function acoesBar(botoes) {
+    return `<div class="acoes-bar" onclick="event.stopPropagation()">${botoes.map(b =>
+      `<button class="${b.classe || ''}" onclick="${b.onclick}">${ic(b.icone)}${b.texto}</button>`).join('')}</div>`;
+  }
+  function toggleAcoes(btn) {
+    const item = btn.closest('.item');
+    const abrir = !item.classList.contains('acoes-abertas');
+    document.querySelectorAll('.item.acoes-abertas').forEach(i => {
+      i.classList.remove('acoes-abertas');
+      i.querySelector('.mais-btn')?.setAttribute('aria-expanded', 'false');
+    });
+    item.classList.toggle('acoes-abertas', abrir);
+    btn.setAttribute('aria-expanded', String(abrir));
+  }
+
+  // ══════════════════════════════════════════
   // DIÁLOGOS PERSONALIZADOS — substituem os alert/confirm nativos do navegador (D10)
   // Reutilizam o mesmo estilo visual dos outros modais da app.
   // ══════════════════════════════════════════

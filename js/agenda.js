@@ -6,9 +6,9 @@
 
   const EVENT_COLORS = {
     'RDM':'#3D6B4F','RDJ':'#3D6B4F','Culto':'#4A6B8B','Culto Mocidade':'#4A6B8B',
-    'Batismo':'#5B8FA8','Santa Ceia':'#7A5C9B','Busca dos Dons':'#8B6914',
+    'Batismo':'#3A6F88','Santa Ceia':'#7A5C9B','Busca dos Dons':'#8B6914',
     'Ensaio Regional':'#8B4A2E','RGI':'#C0392B','RMA':'#8B4A2E','RMN':'#C0392B',
-    'Ministerial':'#8B4A2E','Conselhos':'#555','Outro':'#999'
+    'Ministerial':'#8B4A2E','Conselhos':'#546E7A','Outro':'#6E6661','Aniversário':'#8A6414'
   };
 
   // Os eventos NÃO ficam no código: vivem só nos dados do utilizador
@@ -31,8 +31,8 @@
     };
 
     // Eventos
-    (db.eventos || []).forEach(ev => {
-      if (ev.data) addToMap(ev.data, { ...ev, _kind: 'evento' });
+    (db.eventos || []).forEach((ev, i) => {
+      if (ev.data) addToMap(ev.data, { ...ev, _kind: 'evento', _idx: i });
     });
 
     // Aniversários — colocar no ano corrente do calDate
@@ -87,19 +87,21 @@
       const items = dayMap[dateStr] || [];
 
       // Unique colors for dots (max 3)
-      const colors = [...new Set(items.map(ev => EVENT_COLORS[ev.tipo] || '#999'))].slice(0, 3);
+      const colors = [...new Set(items.map(ev => EVENT_COLORS[ev.tipo] || '#6E6661'))].slice(0, 3);
 
       const el = document.createElement('div');
-      el.className = 'cal-day' + (isSelected ? ' selected' : '');
+      el.className = 'cal-day' + (isSelected ? ' selected' : '') + (isToday ? ' today' : '');
       el.dataset.date = dateStr;
 
       const numEl = document.createElement('div');
       numEl.className = 'cal-day-num';
       numEl.textContent = d;
-      if (isToday) numEl.style.cssText = 'background:var(--accent);color:white;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-weight:600';
+      // Dia com evento: pintado com a cor do tipo
+      if (colors.length && !isToday) numEl.style.cssText = corTile(colors[0]) + ';font-weight:700';
       el.appendChild(numEl);
 
-      if (colors.length) {
+      // Pontinhos só quando há mais de um tipo (ou quando o dia é hoje)
+      if (colors.length > 1 || (colors.length && isToday)) {
         const dotsEl = document.createElement('div');
         dotsEl.className = 'cal-dots';
         colors.forEach(c => {
@@ -147,8 +149,8 @@
       container.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:12px 0;text-align:center">Nenhum evento neste dia.<br><br>Toque em <b>+ Novo</b> para criar um.</div>`;
     } else {
       container.innerHTML = items.map(ev => {
-        const color = EVENT_COLORS[ev.tipo] || '#999';
-        const idx = ev._kind !== 'aniv' ? (db.eventos||[]).findIndex(e => e.data===ev.data && e.titulo===ev.titulo && e.tipo===ev.tipo) : -1;
+        const color = EVENT_COLORS[ev.tipo] || '#6E6661';
+        const idx = ev._kind !== 'aniv' ? ev._idx : -1;
         return `
         <div class="ev-card">
           <div class="ev-card-stripe" style="background:${color}"></div>
@@ -156,18 +158,17 @@
             <div class="ev-card-tipo" style="color:${color}">${esc(ev.tipo)}</div>
             <div class="ev-card-titulo">${esc(ev.titulo)}</div>
             <div class="ev-card-meta">
-              ${ev.hora ? '🕐 '+esc(ev.hora) : ''}${ev.hora && ev.local ? ' · ' : ''}${ev.local ? '📍 '+esc(ev.local) : ''}
-              ${ev.palavra ? '<br>📖 '+esc(ev.palavra) : ''}
+              ${ev.hora ? esc(ev.hora) : ''}${ev.hora && ev.local ? ' · ' : ''}${ev.local ? esc(ev.local) : ''}
+              ${ev.palavra ? '<br><b>'+esc(ev.palavra)+'</b>' : ''}
               ${ev.notas ? '<br><i>'+esc(ev.notas)+'</i>' : ''}
             </div>
           </div>
           ${idx >= 0 ? `
-          <div class="ev-card-actions">
-            <button class="ev-icon-btn ev-importante-btn" onclick="toggleImportante(${idx},this)"
-              style="font-size:14px;font-weight:700;opacity:${(db.eventos[idx]&&db.eventos[idx].importante)?'1':'0.25'};color:${(db.eventos[idx]&&db.eventos[idx].importante)?'#E07B54':'var(--muted)'}">!</button>
-            <button class="ev-icon-btn" onclick="openEditEventoFromDia(${idx})">✏️</button>
-            <button class="ev-icon-btn" style="color:#E07B54;border-color:#fbddd5" onclick="delEventoFromDia(${idx})">🗑</button>
-          </div>` : ''}
+          ${acoesBar([
+            { icone: 'aviso',  texto: ev.importante ? 'Tirar aviso' : 'Importante', onclick: `closeModal('modal-dia');toggleImportante(${idx},this)` },
+            { icone: 'editar', texto: 'Editar', onclick: `openEditEventoFromDia(${idx})` },
+            { icone: 'apagar', texto: 'Apagar', onclick: `delEventoFromDia(${idx})`, classe: 'perigo' }
+          ])}` : ''}
         </div>`;
       }).join('');
     }
@@ -240,26 +241,26 @@
     if (importantesProximos.length) {
       const lblImp = document.createElement('div');
       lblImp.className = 'agenda-section-label';
-      lblImp.innerHTML = '⚠️ Importante!';
-      lblImp.style.cssText = 'color:#E07B54;font-weight:700';
+      lblImp.textContent = 'Importante';
+      lblImp.style.color = '#A8481C';
       container.appendChild(lblImp);
 
       const wrapImp = document.createElement('div');
-      wrapImp.style.cssText = 'background:var(--surface);border:1px solid #E07B54;border-left:4px solid #E07B54;border-radius:var(--radius);margin-bottom:18px;overflow:hidden';
+      wrapImp.className = 'lista lista-importante';
       importantesProximos.forEach((ev, i) => {
         const d = new Date(ev.data + 'T00:00:00');
-        const dayStr = d.toLocaleDateString('pt-BR', {weekday:'short', day:'numeric', month:'short'});
         const diasFaltam = Math.round((d - hoje) / 86400000);
         const faltaStr = diasFaltam === 0 ? 'Hoje!' : diasFaltam === 1 ? 'Amanhã' : `em ${diasFaltam} dias`;
         const row = document.createElement('div');
-        row.style.cssText = `padding:10px 14px;font-size:13px;${i > 0 ? 'border-top:1px solid var(--border)' : ''}`;
+        row.className = 'item';
         row.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div>
-              <div style="font-weight:600">${esc(ev.titulo || ev.local)}</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px">${dayStr}${ev.hora ? ' · '+esc(ev.hora) : ''}${ev.local ? ' · 📍'+esc(ev.local) : ''}</div>
+          <div class="linha" onclick="openDia('${escJs(ev.data)}',[])">
+            ${dataTile(ev.data, '#A8481C')}
+            <div class="linha-corpo">
+              <div class="linha-titulo">${esc(ev.titulo || ev.local)}</div>
+              <div class="linha-sub">${[ev.hora, ev.local].filter(Boolean).map(esc).join(' · ')}</div>
             </div>
-            <div style="font-size:11px;font-weight:600;color:#E07B54;white-space:nowrap;margin-left:10px">${faltaStr}</div>
+            <span class="pill" style="${corTile('#A8481C')}">${faltaStr}</span>
           </div>`;
         wrapImp.appendChild(row);
       });
@@ -278,16 +279,16 @@
     if (anivs.length) {
       const lbl = document.createElement('div');
       lbl.className = 'agenda-section-label';
-      lbl.innerHTML = `🎂 Aniversários — ${MONTHS_PT[m]}`;
+      lbl.textContent = `Aniversários de ${MONTHS_PT[m].toLowerCase()}`;
       container.appendChild(lbl);
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;margin-bottom:16px;display:flex;flex-direction:column;gap:4px';
+      wrap.className = 'lista lista-aniv';
       anivs.forEach(a => {
         const row = document.createElement('div');
         const today = new Date();
         const isToday = a.dd === today.getDate() && m === today.getMonth();
-        row.style.cssText = `font-size:13px;font-weight:${isToday ? '700' : '400'};color:${isToday ? 'var(--accent)' : 'var(--text)'}`;
-        row.textContent = `${isToday ? '🎂 ' : ''}${a.name} - ${String(a.dd).padStart(2,'0')}/${String(m+1).padStart(2,'0')}`;
+        row.className = 'aniv' + (isToday ? ' hoje' : '');
+        row.innerHTML = `<span>${isToday ? '🎂 ' : ''}${esc(a.name)}</span><span>${isToday ? 'Hoje!' : String(a.dd).padStart(2,'0') + '/' + String(m+1).padStart(2,'0')}</span>`;
         wrap.appendChild(row);
       });
       container.appendChild(wrap);
@@ -332,7 +333,7 @@
     }
 
     const COLOR = {
-      'RDM':'#3D6B4F','RDJ':'#2E7D52','Busca dos Dons':'#C07D14',
+      'RDM':'#3D6B4F','RDJ':'#2E7D52','Busca dos Dons':'#8B6914',
       'Ensaio Regional':'#A0522D','Santa Ceia':'#7A5C9B','RGI':'#C0392B',
       'Ministerial':'#6D4C41','RMA':'#8B4A2E','RMN':'#D32F2F',
       'Conselhos':'#546E7A','Outro':'#757575'
@@ -352,33 +353,36 @@
 
       const lbl = document.createElement('div');
       lbl.className = 'agenda-section-label';
-      lbl.style.opacity = groupAllPast ? '0.45' : '1';
-      lbl.innerHTML = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${color};margin-right:6px;vertical-align:middle"></span>${esc(tipo)}`;
+      if (groupAllPast) lbl.classList.add('passado');
+      lbl.innerHTML = `<i style="background:${color}"></i>${esc(tipo || 'Outro')}`;
       container.appendChild(lbl);
 
       const wrap = document.createElement('div');
-      wrap.style.cssText = 'background:var(--surface);border:1px solid var(--border);border-left:3px solid '+color+';border-radius:var(--radius);margin-bottom:16px;overflow:hidden'
-        + (groupAllPast ? ';opacity:0.45' : '');
+      wrap.className = 'lista' + (groupAllPast ? ' passado' : '');
 
       evsSorted.forEach((ev, i) => {
-        const realIdx = (db.eventos||[]).findIndex(e => e.data===ev.data && e.tipo===ev.tipo && e.local===ev.local);
+        const realIdx = db.eventos.indexOf(ev);
         const isPast = ev.data < todayStr;
-        const d = new Date(ev.data+'T00:00:00');
-        const dayStr = d.toLocaleDateString('pt-BR', {weekday:'short', day:'numeric'});
         const row = document.createElement('div');
-        // Individual row dimming only when group is NOT all-past (mixed group)
-        const rowOpacity = (!groupAllPast && isPast) ? ';opacity:0.4' : '';
-        row.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:13px;${i > 0 ? 'border-top:1px solid var(--border)' : ''}${rowOpacity}`;
+        // Só esbate a linha quando o grupo é misto (passados + futuros)
+        row.className = 'item' + (!groupAllPast && isPast ? ' passado' : '');
         row.innerHTML = `
-          <div style="flex:1;min-width:0;cursor:pointer" onclick="openDia('${escJs(ev.data)}',[])">
-            <div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ev.local || ev.titulo)}</div>
-            <div style="font-size:11px;color:var(--muted)">${dayStr}${ev.hora ? ' · '+esc(ev.hora) : ''}${ev.notas ? ' · <i>'+esc(ev.notas)+'</i>' : ''}</div>
+          <div class="linha">
+            <div class="linha-toque" onclick="openDia('${escJs(ev.data)}',[])">
+              ${dataTile(ev.data, color)}
+              <div class="linha-corpo">
+                <div class="linha-titulo">${esc(ev.local || ev.titulo)}</div>
+                <div class="linha-sub">${[ev.hora, ev.notas].filter(Boolean).map(esc).join(' · ')}</div>
+              </div>
+              ${ev.importante ? `<span class="pill" style="${corTile('#A8481C')}">Importante</span>` : ''}
+            </div>
+            ${acoesBtn()}
           </div>
-          <div style="display:flex;gap:4px;flex-shrink:0;margin-left:8px">
-            <button onclick="toggleImportante(${realIdx},this)" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 7px;font-size:12px;font-weight:700;cursor:pointer;opacity:${ev.importante?'1':'0.25'};color:${ev.importante?'#E07B54':'var(--muted)'}">!</button>
-            <button onclick="openEditEvento(${realIdx})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 7px;font-size:11px;cursor:pointer">✏️</button>
-            <button onclick="delEvento(${realIdx})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:4px 7px;font-size:11px;cursor:pointer;color:#E07B54">🗑</button>
-          </div>`;
+          ${acoesBar([
+            { icone: 'aviso',  texto: ev.importante ? 'Tirar aviso' : 'Importante', onclick: `toggleImportante(${realIdx},this)` },
+            { icone: 'editar', texto: 'Editar', onclick: `openEditEvento(${realIdx})` },
+            { icone: 'apagar', texto: 'Apagar', onclick: `delEvento(${realIdx})`, classe: 'perigo' }
+          ])}`;
         wrap.appendChild(row);
       });
       container.appendChild(wrap);
@@ -389,7 +393,7 @@
     const past = (db.eventos||[]).filter(e => e.data && e.data < monthStr && e.data.slice(0,4) === String(y));
     if (future.length || past.length) {
       const info = document.createElement('div');
-      info.style.cssText = 'font-size:11px;color:var(--muted);text-align:center;padding:8px 0 4px';
+      info.className = 'rodape-lista';
       info.textContent = `${future.length} eventos futuros · ${past.length} passados neste ano`;
       container.appendChild(info);
     }
@@ -440,6 +444,7 @@
     if (eventoEditIdx !== null) {
       const old = db.eventos[eventoEditIdx];
       if (old._eventoRef) ev._eventoRef = old._eventoRef;
+      if (old.importante) ev.importante = true; // editar não apaga a marca "Importante"
       db.eventos[eventoEditIdx] = ev;
     } else {
       if (!db.eventos) db.eventos = [];

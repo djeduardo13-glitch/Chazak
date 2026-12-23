@@ -21,20 +21,6 @@
     const container = document.getElementById('servicos-list');
     if (!container) return;
 
-    // ── Barra de busca (injeta uma vez) ──
-    let searchBar = document.getElementById('serv-search-bar');
-    if (!searchBar) {
-      const barWrap = document.createElement('div');
-      barWrap.style.cssText = 'position:relative;margin-bottom:14px';
-      barWrap.innerHTML = `
-        <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)">🔍</span>
-        <input id="serv-search-bar" type="text" placeholder="Buscar por serviço, dia, cidade ou livro..."
-          style="width:100%;padding:10px 12px 10px 34px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"
-          value="${esc(servBusca)}" oninput="servBusca=this.value;renderServicos()">`;
-      container.parentElement.insertBefore(barWrap, container);
-      searchBar = barWrap.querySelector('#serv-search-bar');
-    }
-
     const hoje = new Date();
     const mesAtual = hoje.getMonth();
     const anoAtual = hoje.getFullYear();
@@ -63,9 +49,9 @@
       return;
     }
 
-    const COLOR = {'RDM':'var(--accent)','RDJ':'var(--accent2)','Culto':'var(--accent3)',
-      'Batismo':'#2980b9','S. Ceia':'var(--accent4)','Ministerial':'#7f8c8d','Outro':'#95a5a6',
-      'RMA':'#8B4A2E','RMN':'#D32F2F','RGI':'#C0392B','Busca dos Dons':'#C07D14',
+    const COLOR = {'RDM':'#3A6EA8','RDJ':'#8B4A2E','Culto':'#3D6B4F',
+      'Batismo':'#21699A','S. Ceia':'#7A5C9B','Ministerial':'#5F6B6C','Outro':'#5F6E70',
+      'RMA':'#8B4A2E','RMN':'#D32F2F','RGI':'#C0392B','Busca dos Dons':'#8B6914',
       'Ensaio Regional':'#A0522D','Santa Ceia':'#7A5C9B','Reunião Ministerial / Conselhos':'#546E7A'};
     const MESES_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
@@ -87,56 +73,50 @@
       const isOpen = isCurrent || !isPast || !!servBusca.trim();
 
       const section = document.createElement('div');
-      section.style.marginBottom = '6px';
+      section.className = 'grupo' + (isOpen ? ' aberto' : '');
 
-      // Header clicável
-      const header = document.createElement('div');
-      header.style.cssText = `display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:${isOpen ? '12px 12px 0 0' : '12px'};cursor:pointer;opacity:${isPast && !isCurrent ? '0.7' : '1'}`;
+      // Cabeçalho do mês (abre e fecha)
+      const header = document.createElement('button');
+      header.className = 'grupo-cab';
+      header.setAttribute('aria-expanded', String(isOpen));
       header.innerHTML = `
-        <span style="font-size:13px;font-weight:600">${MESES_FULL[mesIdx]} ${ano}</span>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span style="font-size:11px;color:var(--muted)">${grupos[key].length} registo${grupos[key].length!==1?'s':''}</span>
-          <span class="serv-arrow" style="font-size:16px;color:var(--muted);transition:transform .2s;display:inline-block;transform:rotate(${isOpen?'180':'0'}deg)">▾</span>
-        </div>`;
+        <span class="grupo-nome">${MESES_FULL[mesIdx]} ${ano}</span>
+        <span class="grupo-n">${grupos[key].length} registo${grupos[key].length!==1?'s':''}</span>
+        <span class="grupo-seta">${ic('baixo')}</span>`;
 
-      // Body colapsável
       const body = document.createElement('div');
-      body.style.cssText = `display:${isOpen?'block':'none'};border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;margin-bottom:10px`;
+      body.className = 'grupo-corpo';
 
-      grupos[key].forEach((s, i) => {
+      grupos[key].forEach(s => {
         const realIdx = db.servicos.indexOf(s);
-        const d = new Date(s.data+'T00:00:00');
-        const dateStr = d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
-        const color = COLOR[s.tipo] || '#999';
+        const color = COLOR[s.tipo] || '#6E6661';
+        const detalhes = [s.local, s.recitativos ? s.recitativos + ' recitativos' : ''].filter(Boolean).map(esc).join(' · ');
         const row = document.createElement('div');
-        row.style.cssText = `background:var(--surface);border-left:3px solid ${color};padding:12px 14px;${i>0?'border-top:1px solid var(--border)':''}`;
+        row.className = 'item';
         row.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-            <div style="flex:1">
-              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                <span style="font-size:11px;font-weight:600;color:${color};text-transform:uppercase">${esc(s.tipo)}</span>
-                ${s._eventoRef ? `<span style="font-size:10px;background:var(--border);color:var(--muted);border-radius:6px;padding:2px 6px">📅 agenda</span>` : ''}
-                <span style="font-size:11px;color:var(--muted)">${dateStr}</span>
+          <div class="linha">
+            ${dataTile(s.data, color)}
+            <div class="linha-corpo">
+              <div class="linha-palavra">${esc(s.palavra || s.tipo || 'Sem palavra')}</div>
+              ${detalhes ? `<div class="linha-sub">${detalhes}</div>` : ''}
+              ${s.notas ? `<div class="linha-nota">${esc(s.notas)}</div>` : ''}
+              <div class="linha-tags">
+                ${s.tipo ? `<span class="pill" style="${corTile(color)}">${esc(s.tipo)}</span>` : ''}
+                ${s._eventoRef ? '<span class="pill neutra">agenda</span>' : ''}
               </div>
-              ${s.local ? `<div style="font-size:13px;font-weight:500;margin-bottom:2px">📍 ${esc(s.local)}</div>` : ''}
-              ${s.palavra ? `<div style="font-size:12px;color:var(--accent4);margin-bottom:2px">📖 ${esc(s.palavra)}</div>` : ''}
-              ${s.recitativos ? `<div style="font-size:12px;color:var(--muted);font-style:italic">${esc(s.recitativos)} Recitativos</div>` : ''}
-              ${s.notas ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;font-style:italic">${esc(s.notas)}</div>` : ''}
             </div>
-            <div style="display:flex;gap:4px;flex-shrink:0">
-              <button onclick="openEditServico(${realIdx})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">✏️</button>
-              <button onclick="delServico(${realIdx})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:#E07B54">🗑</button>
-            </div>
-          </div>`;
+            ${acoesBtn()}
+          </div>
+          ${acoesBar([
+            { icone: 'editar', texto: 'Editar', onclick: `openEditServico(${realIdx})` },
+            { icone: 'apagar', texto: 'Apagar', onclick: `delServico(${realIdx})`, classe: 'perigo' }
+          ])}`;
         body.appendChild(row);
       });
 
       header.onclick = () => {
-        const open = body.style.display === 'block';
-        body.style.display = open ? 'none' : 'block';
-        header.style.borderRadius = open ? '12px' : '12px 12px 0 0';
-        const arrow = header.querySelector('.serv-arrow');
-        if (arrow) arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
+        const aberto = section.classList.toggle('aberto');
+        header.setAttribute('aria-expanded', String(aberto));
       };
 
       section.appendChild(header);

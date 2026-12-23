@@ -16,7 +16,7 @@
 <link rel="icon" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/style.css">
   <script defer src="./js/core.js"></script>
   <script defer src="./js/mocidade.js"></script>
@@ -28,50 +28,82 @@
   <script defer src="./js/navegacao.js"></script>
   <script defer src="./js/boot.js"></script>
 </head>
-<body>
+<body data-tab="agenda">
+
+<!-- Ícones da app: usar <svg class="ic"><use href="#i-nome"/></svg> (no JS: ic('nome')) -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.900-6 6.500-6s6.500 2.400 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></symbol>
+  <symbol id="i-palavra" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></symbol>
+  <symbol id="i-dados" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+  <symbol id="i-trigo" viewBox="0 0 24 24"><path d="M12 21V8M12 8c-2-1.500-2-3.500 0-5.500 2 2 2 4 0 5.500zM12 13c-3 0-4.500-1.500-4.500-4.500 3 0 4.500 1.500 4.500 4.500zM12 13c3 0 4.500-1.500 4.500-4.500-3 0-4.500 1.500-4.500 4.500zM12 18c-3 0-4.500-1.500-4.500-4.500 3 0 4.500 1.500 4.500 4.500zM12 18c3 0 4.500-1.500 4.500-4.500-3 0-4.500 1.500-4.500 4.500z"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 4l4 3.500M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-carro" viewBox="0 0 24 24"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16"/><circle cx="8" cy="17" r="1.800"/><circle cx="16" cy="17" r="1.800"/></symbol>
+  <symbol id="i-festa" viewBox="0 0 24 24"><path d="M5 20l4-11 6 6zM14 4v3M20 10h-3M18 5l-2 2"/></symbol>
+  <symbol id="i-ideia" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14.500a6 6 0 1 1 8 0c-.7.700-1 1.500-1 2.500H9c0-1-.3-1.800-1-2.500z"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.500v.1"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 4l2.500 5.200 5.500.8-4 4 1 5.700-5-2.700-5 2.700 1-5.700-4-4 5.500-.8z"/></symbol>
+  <symbol id="i-local" viewBox="0 0 24 24"><path d="M12 21c-4-4.500-6-7.500-6-10.500a6 6 0 0 1 12 0c0 3-2 6-6 10.500z"/><circle cx="12" cy="10.500" r="2"/></symbol>
+  <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-cima" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-pontos" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/></symbol>
+  <symbol id="i-editar" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></symbol>
+  <symbol id="i-apagar" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 5v9M12 18.500v.1"/></symbol>
+  <symbol id="i-nuvemup" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.500 1.500A3.300 3.300 0 0 1 17.500 18zM12 16v-5M10 12.800l2-2 2 2"/></symbol>
+  <symbol id="i-nuvemdn" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.500 1.500A3.300 3.300 0 0 1 17.500 18zM12 10.500v5M10 13.700l2 2 2-2"/></symbol>
+  <symbol id="i-exportar" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 4l4 3.500M5 15v4h14v-4"/></symbol>
+  <symbol id="i-importar" viewBox="0 0 24 24"><path d="M12 4v11M8 11.500l4 3.500 4-3.500M5 15v4h14v-4"/></symbol>
+</svg>
+
 
 <div id="app">
 
-  <!-- HEADER -->
-  <header>
-    <div class="header-icon" onclick="mostrarAniversariosHoje()">🌾<span class="header-badge" id="header-icon-badge"></span></div>
-    <div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0">
-      <span style="font-size:10px;color:rgba(255,255,255,0.6);font-weight:500;letter-spacing:0.8px;text-transform:uppercase" id="header-date"></span>
-      <span class="header-title">Eduardo R.</span>
-      <span id="header-verse" style="font-size:10px;color:rgba(255,255,255,0.6);font-weight:400;font-style:italic;line-height:1.4;display:block">1Jo 2:14 "Jovens, sois fortes, e a palavra de Deus permanece em vós"</span>
-    </div>
-  </header>
-
-  <!-- MAIN CONTENT -->
+  <!-- MAIN CONTENT (o cabeçalho rola com a página; só a barra do título fica fixa) -->
   <main>
+
+    <!-- HEADER -->
+    <div class="topo">
+      <div class="header-icon" onclick="mostrarAniversariosHoje()" role="button" aria-label="Aniversários"><svg class="ic" aria-hidden="true"><use href="#i-trigo"/></svg><span class="header-badge" id="header-icon-badge"></span></div>
+      <span class="header-title">Eduardo R.</span>
+      <span class="header-date" id="header-date"></span>
+    </div>
+    <header>
+      <h1 id="header-aba"><span>Ag</span>enda</h1>
+      <!-- Botão + (FAB): openFab() decide o que criar conforme a aba -->
+      <button class="fab visible" id="fab-btn" onclick="openFab()" aria-label="Adicionar"><svg class="ic" aria-hidden="true"><use href="#i-mais"/></svg></button>
+    </header>
+    <div class="topo-verso"><span id="header-verse"></span></div>
 
     <!-- ── MOCIDADE ── -->
     <section id="sec-mocidade" class="section">
-      <div class="section-header">
-        <div class="section-label">Jovens</div>
-        <div class="section-title"><span>Mo</span>cidade</div>
-      </div>
-
       <!-- Sub-tabs -->
       <div class="moc-inner-tabs">
-        <div class="moc-inner-tab active" onclick="setMocTab(this,'tracker')" title="Tracker">👥</div>
-        <div class="moc-inner-tab" onclick="setMocTab(this,'presenca')" title="Presença">🙋</div>
-        <div class="moc-inner-tab" onclick="setMocTab(this,'viagens')" title="Viagens">✈️</div>
-        <div class="moc-inner-tab" onclick="setMocTab(this,'encontros')" title="Encontros">🎉</div>
-        <div class="moc-inner-tab" onclick="setMocTab(this,'ideias')" title="Ideias">💡</div>
+        <button class="moc-inner-tab active" onclick="setMocTab(this,'tracker')" title="Tracker"><svg class="ic" aria-hidden="true"><use href="#i-pessoas"/></svg><span>Jovens</span></button>
+        <button class="moc-inner-tab" onclick="setMocTab(this,'presenca')" title="Presença"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Presença</span></button>
+        <button class="moc-inner-tab" onclick="setMocTab(this,'viagens')" title="Viagens"><svg class="ic" aria-hidden="true"><use href="#i-carro"/></svg><span>Viagens</span></button>
+        <button class="moc-inner-tab" onclick="setMocTab(this,'encontros')" title="Encontros"><svg class="ic" aria-hidden="true"><use href="#i-festa"/></svg><span>Encontros</span></button>
+        <button class="moc-inner-tab" onclick="setMocTab(this,'ideias')" title="Ideias"><svg class="ic" aria-hidden="true"><use href="#i-ideia"/></svg><span>Ideias</span></button>
       </div>
 
       <!-- ── TRACKER ── -->
       <div id="moc-tracker">
         <div class="moc-stats">
           <div class="moc-stat"><div class="moc-stat-num" id="ms-total">0</div><div class="moc-stat-label">Total</div></div>
-          <div class="moc-stat" onclick="filterByAtencao()" style="cursor:pointer" id="ms-alert-box"><div class="moc-stat-num" id="ms-alert" style="color:#E07B54">0</div><div class="moc-stat-label">Atenção ⚠️</div></div>
+          <div class="moc-stat" onclick="filterByAtencao()" style="cursor:pointer" id="ms-alert-box"><div class="moc-stat-num" id="ms-alert" style="color:#E07B54">0</div><div class="moc-stat-label">Atenção</div></div>
           <div class="moc-stat"><div class="moc-stat-num" id="ms-ok">0</div><div class="moc-stat-label">Em dia</div></div>
         </div>
 
-        <button class="btn-outline" style="width:100%;margin-bottom:12px" onclick="openExportNomes()">📋 Lista de nomes para WhatsApp</button>
-
-        <div class="search-wrap"><input type="text" id="moc-search" placeholder="Buscar jovem..." oninput="renderTracker()"></div>
+        <div class="busca-linha">
+          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><input type="text" id="moc-search" placeholder="Buscar jovem..." oninput="renderTracker()"></div>
+          <button class="btn-lista" onclick="openExportNomes()" aria-label="Lista de nomes para WhatsApp" title="Lista de nomes para WhatsApp"><svg class="ic" aria-hidden="true"><use href="#i-enviar"/></svg></button>
+        </div>
 
         <div class="filter-row" style="margin-bottom:10px">
             <div class="filter-chip active" onclick="setMocFilter(this,'todos')">Todos</div>
@@ -81,7 +113,7 @@
             <div class="filter-chip" onclick="setMocFilter(this,'Jovem Moço')">Moços +12</div>
             <div class="filter-chip" onclick="setMocFilter(this,'Criança Menino')">Meninos +6</div>
             <div class="filter-chip" onclick="setMocFilter(this,'Menino menor de 6')">Meninos -6</div>
-            <div class="filter-chip" onclick="setMocFilter(this,'atencao')">⚠️</div>
+            <div class="filter-chip" onclick="setMocFilter(this,'atencao')">Atenção</div>
           </div>
 
         <div id="tracker-list"></div>
@@ -90,8 +122,8 @@
       <!-- ── PRESENÇA (RDJ) ── -->
       <div id="moc-presenca" style="display:none">
         <div class="filter-row" style="margin-bottom:14px">
-          <div class="filter-chip active" id="pres-subtab-sessoes" onclick="setPresencaSubTab('sessoes')">📋 Sessões</div>
-          <div class="filter-chip" id="pres-subtab-ranking" onclick="setPresencaSubTab('ranking')">📊 Ranking</div>
+          <div class="filter-chip active" id="pres-subtab-sessoes" onclick="setPresencaSubTab('sessoes')">Sessões</div>
+          <div class="filter-chip" id="pres-subtab-ranking" onclick="setPresencaSubTab('ranking')">Ranking</div>
         </div>
 
         <!-- SESSÕES -->
@@ -136,10 +168,7 @@
 
     <!-- ── SERVIÇOS ── -->
     <section id="sec-servicos" class="section">
-      <div class="section-header">
-        <div class="section-label">Registro</div>
-        <div class="section-title"><span>Pa</span>lavras</div>
-      </div>
+      <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><input id="serv-search-bar" type="text" placeholder="Buscar serviço, dia, cidade ou livro..." oninput="servBusca=this.value;renderServicos()"></div>
 
       <!-- Filtros por tipo de serviço -->
       <div class="filter-row" style="margin-bottom:12px">
@@ -161,24 +190,20 @@
 
     <!-- ── AGENDA ── -->
     <section id="sec-agenda" class="section">
-      <div class="section-header">
-        <div class="section-label">Calendário</div>
-        <div class="section-title"><span>Ag</span>enda</div>
-      </div>
-
       <!-- Mini calendário -->
-      <div class="agenda-month">
-        <span class="agenda-month-label" id="cal-month-label"></span>
-        <div class="agenda-nav">
-          <button onclick="changeMonth(-1)">‹</button>
-          <button onclick="changeMonth(1)">›</button>
+      <div class="cal-card">
+        <div class="agenda-month">
+          <span class="agenda-month-label" id="cal-month-label"></span>
+          <div class="agenda-nav">
+            <button onclick="changeMonth(-1)" aria-label="Mês anterior"><svg class="ic" aria-hidden="true"><use href="#i-esq"/></svg></button>
+            <button onclick="changeMonth(1)" aria-label="Mês seguinte"><svg class="ic" aria-hidden="true"><use href="#i-dir"/></svg></button>
+          </div>
         </div>
+        <div class="cal-grid" id="cal-grid"></div>
       </div>
-      <div class="cal-grid" id="cal-grid"></div>
 
-      <!-- Filter + add -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div class="filter-row" style="margin-bottom:0;flex:1;overflow-x:auto">
+      <!-- Filtros (o + do topo cria um evento novo) -->
+        <div class="filter-row">
           <div class="filter-chip active" onclick="setAgendaFilter(this,'todos')">Todos</div>
           <div class="filter-chip" onclick="setAgendaFilter(this,'RDM')">RDM</div>
           <div class="filter-chip" onclick="setAgendaFilter(this,'RMA')">RMA</div>
@@ -190,29 +215,22 @@
           <div class="filter-chip" onclick="setAgendaFilter(this,'Santa Ceia')">S. Ceia</div>
           <div class="filter-chip" onclick="setAgendaFilter(this,'RGI')">RGI</div>
         </div>
-        <button onclick="openNovoEvento()" style="flex-shrink:0;margin-left:10px;background:var(--sec);color:white;border:none;border-radius:100px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer">+ Novo</button>
-      </div>
 
       <div id="agenda-list"></div>
     </section>
 
     <!-- ── BÍBLIA ── -->
     <section id="sec-biblia" class="section">
-      <div class="section-header">
-        <div class="section-label">Pessoal</div>
-        <div class="section-title"><span>Bí</span>blia</div>
+      <div class="inner-tabs">
+        <button class="inner-tab active" onclick="setBibliaTab(this,'livros')" title="Leitura"><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg><span>Leitura</span></button>
+        <button class="inner-tab" onclick="setBibliaTab(this,'curiosidades')" title="Curiosidades"><svg class="ic" aria-hidden="true"><use href="#i-lupa"/></svg><span>Curiosidades</span></button>
+        <button class="inner-tab" onclick="setBibliaTab(this,'favoritos')" title="Favoritos"><svg class="ic" aria-hidden="true"><use href="#i-estrela"/></svg><span>Favoritos</span></button>
+        <button class="inner-tab" onclick="setBibliaTab(this,'ondeescrito')" title="Onde está escrito"><svg class="ic" aria-hidden="true"><use href="#i-local"/></svg><span>Onde está</span></button>
       </div>
 
       <div class="verse-banner">
         <div class="verse-text">"A tua palavra é lâmpada para os meus pés e luz para o meu caminho."</div>
         <div class="verse-ref">Salmos 119:105</div>
-      </div>
-
-      <div class="inner-tabs">
-        <div class="inner-tab active" onclick="setBibliaTab(this, 'livros')" title="Leitura">📖</div>
-        <div class="inner-tab" onclick="setBibliaTab(this, 'curiosidades')" title="Curiosidades">🧐</div>
-        <div class="inner-tab" onclick="setBibliaTab(this, 'favoritos')" title="Favoritos">⭐</div>
-        <div class="inner-tab" onclick="setBibliaTab(this, 'ondeescrito')" title="Onde está escrito">📍</div>
       </div>
 
       <div id="biblia-leitura" style="display:none">
@@ -228,12 +246,7 @@
       <div id="biblia-livros">
         <!-- Vista: lista de livros -->
         <div id="livros-lista-view">
-          <div style="position:relative;margin-bottom:10px">
-            <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)">🔍</span>
-            <input id="livros-busca" type="text" placeholder="Buscar livro..."
-              style="width:100%;padding:9px 12px 9px 34px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"
-              oninput="renderLivros()">
-          </div>
+          <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><input id="livros-busca" type="text" placeholder="Buscar livro..." oninput="renderLivros()"></div>
           <div class="filter-row" style="margin-bottom:12px">
             <div class="filter-chip active" onclick="setLivrosFiltro(this,'todos')">Todos</div>
             <div class="filter-chip" onclick="setLivrosFiltro(this,'AT')">A.T.</div>
@@ -272,31 +285,21 @@
 
       <div id="biblia-curiosidades" style="display:none">
         <!-- Busca -->
-      <div style="position:relative;margin-bottom:10px">
-        <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)">🔍</span>
-        <input id="cur-busca-input" type="text" placeholder="Buscar notas..."
-          style="width:100%;padding:9px 12px 9px 34px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"
-          oninput="curBusca=this.value;renderCuriosidades()">
-      </div>
+      <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><input id="cur-busca-input" type="text" placeholder="Buscar notas..." oninput="curBusca=this.value;renderCuriosidades()"></div>
       <!-- Chips de categoria -->
       <div id="curiosidades-tag-bar" class="filter-row" style="margin-bottom:12px"></div>
       <div id="curiosidades-list"></div>
       </div>
 
       <div id="biblia-favoritos" style="display:none">
-        <div class="search-wrap" style="margin-bottom:12px"><input type="text" id="fav-search" placeholder="Buscar versículo..." oninput="renderFavoritos()"></div>
+        <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><input type="text" id="fav-search" placeholder="Buscar versículo..." oninput="renderFavoritos()"></div>
         <div id="favoritos-list"></div>
       </div>
 
       <div id="biblia-ondeescrito" style="display:none">
-        <div style="position:relative;margin-bottom:10px">
-          <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)">🔍</span>
-          <input id="oee-busca-input" type="text" placeholder="Buscar tópico..."
-            style="width:100%;padding:9px 12px 9px 34px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;box-sizing:border-box"
-            oninput="oeeBusca=this.value;renderOndeEstaEscrito()">
-        </div>
+        <div class="search-wrap"><svg class="ic" aria-hidden="true"><use href="#i-busca"/></svg><input id="oee-busca-input" type="text" placeholder="Buscar tópico..." oninput="oeeBusca=this.value;renderOndeEstaEscrito()"></div>
         <div style="position:relative;padding-right:24px">
-          <div id="oee-list" style="border-radius:var(--radius);border:1px solid var(--border)"></div>
+          <div id="oee-list" class="lista"></div>
           <div id="oee-az-nav" style="position:absolute;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:8px 0"></div>
         </div>
       </div>
@@ -304,39 +307,35 @@
 
     <!-- ── DADOS ── -->
     <section id="sec-dados" class="section">
-      <div class="section-header">
-        <div class="section-label">Configurações</div>
-        <div class="section-title"><span>Da</span>dos</div>
-      </div>
-
       <!-- SOBRE O APP -->
-      <div class="dados-section">
-        <div class="dados-title">📱 Sobre o app</div>
-        <div class="card" style="display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:13px;color:var(--muted)">Versão</span>
-            <span style="font-size:13px;font-weight:500">5.11.0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:13px;color:var(--muted)">Jovens ativos</span>
-            <span style="font-size:13px;font-weight:500" id="stat-jovens">0</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:13px;color:var(--muted)">Inativos</span>
-            <span style="font-size:13px;font-weight:500" id="stat-inativos">0</span>
-          </div>
-        </div>
+      <div class="lista dados-sobre">
+        <div><span>Versão</span><b>5.12.0</b></div>
+        <div><span>Jovens ativos</span><b id="stat-jovens">0</b></div>
+        <div><span>Inativos</span><b id="stat-inativos">0</b></div>
       </div>
 
-      <!-- 📍 CONTEÚDO -->
-      <div class="dados-group-label">📍 Conteúdo</div>
-      <div class="dados-section">
-        <div class="card" style="padding:0">
-          <div class="toggle-header closed" id="luoghi-header" onclick="toggleLuoghiPanel()" style="margin-bottom:0;padding:14px 16px">
-            <span class="toggle-header-label">📍 Localidades</span>
-            <i class="toggle-chevron" id="luoghi-arrow">▾</i>
-          </div>
-          <div id="luoghi-panel" style="display:none;padding:0 16px 14px">
+      <!-- BACKUP — Gist + JSON -->
+      <h2 class="titulo-grupo">Backup</h2>
+      <div class="lista dados-backup">
+        <div id="gist-token-status">Nenhum token configurado</div>
+        <div class="dados-grid">
+          <button class="btn-dados principal" id="gist-backup-btn" onclick="backupToGist()"><svg class="ic" aria-hidden="true"><use href="#i-nuvemup"/></svg>Backup no Gist</button>
+          <button class="btn-dados" id="gist-restore-btn" onclick="restoreFromGist()"><svg class="ic" aria-hidden="true"><use href="#i-nuvemdn"/></svg>Restaurar do Gist</button>
+          <button class="btn-dados" onclick="exportData()"><svg class="ic" aria-hidden="true"><use href="#i-exportar"/></svg>Exportar JSON</button>
+          <button class="btn-dados" onclick="importData()"><svg class="ic" aria-hidden="true"><use href="#i-importar"/></svg>Importar JSON</button>
+        </div>
+        <div id="gist-last-backup"></div>
+      </div>
+
+      <!-- CONFIGURAÇÕES -->
+      <h2 class="titulo-grupo">Configurações</h2>
+      <div class="lista dados-config">
+        <div>
+          <button class="toggle-header closed" id="luoghi-header" onclick="toggleLuoghiPanel()">
+            <span class="toggle-header-label">Localidades</span>
+            <i class="toggle-chevron" id="luoghi-arrow"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></i>
+          </button>
+          <div id="luoghi-panel" style="display:none;padding:0 0 14px">
             <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Aparecem nos selects de Local em toda a app.</div>
             <div style="display:flex;gap:8px;margin-bottom:12px">
               <input class="form-input" type="text" id="new-luogo-input" placeholder="Nova localidade..." style="flex:1;font-size:13px" onkeydown="if(event.key==='Enter'){event.preventDefault();addLuogo()}">
@@ -345,80 +344,61 @@
             <div id="luoghi-list" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto"></div>
           </div>
         </div>
-      </div>
-
-      <!-- 💾 DADOS (Backup) — JSON + Gist, no fundo da página -->
-      <div class="dados-group-label">💾 Dados</div>
-      <div class="dados-section">
-        <div class="card" style="padding:14px 16px">
-          <div class="dados-row">
-            <button class="btn-outline" onclick="exportData()">⬇ Exportar JSON</button>
-            <button class="btn-outline" onclick="importData()">⬆ Importar JSON</button>
-          </div>
-          <div class="toggle-header closed" id="histimport-header" onclick="togglePanel('histimport')" style="margin:12px 0 0;border-top:1px solid var(--border);padding-top:12px">
-            <span class="toggle-header-label" style="font-size:13px;color:var(--muted)">🕓 Histórico de importações</span>
-            <i class="toggle-chevron" id="histimport-arrow">▾</i>
-          </div>
+        <div>
+          <button class="toggle-header closed" id="histimport-header" onclick="togglePanel('histimport')">
+            <span class="toggle-header-label">Histórico de importações</span>
+            <i class="toggle-chevron" id="histimport-arrow"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></i>
+          </button>
           <div id="histimport-panel" style="display:none;padding-top:10px">
             <div id="histimport-list"></div>
           </div>
-
-          <div id="gist-token-status" style="font-size:13px;font-weight:500;margin:16px 0 10px;border-top:1px solid var(--border);padding-top:14px">Nenhum token configurado</div>
-
-          <div class="toggle-header closed" id="gisttoken-header" onclick="togglePanel('gisttoken')" style="margin-bottom:0">
-            <span class="toggle-header-label" style="font-size:13px;color:var(--muted)">🔑 Configurar token do GitHub</span>
-            <i class="toggle-chevron" id="gisttoken-arrow">▾</i>
-          </div>
+        </div>
+        <div>
+          <button class="toggle-header closed" id="gisttoken-header" onclick="togglePanel('gisttoken')">
+            <span class="toggle-header-label">Token do GitHub</span>
+            <i class="toggle-chevron" id="gisttoken-arrow"><svg class="ic" aria-hidden="true"><use href="#i-baixo"/></svg></i>
+          </button>
           <div id="gisttoken-panel" style="display:none;padding-top:10px">
             <input class="form-input" type="password" id="gist-token-input" placeholder="github_pat_..." style="margin-bottom:8px" autocomplete="off">
             <div style="display:flex;gap:8px">
-              <button class="btn-outline" style="flex:1" onclick="saveGistToken()">💾 Guardar token</button>
-              <button class="btn-outline" style="flex:1;color:#E07B54;border-color:#fbddd5" onclick="removeGistToken()">🗑 Remover</button>
+              <button class="btn-outline" style="flex:1" onclick="saveGistToken()">Guardar token</button>
+              <button class="btn-outline" style="flex:1;color:#E07B54;border-color:#fbddd5" onclick="removeGistToken()">Remover</button>
             </div>
             <div id="gist-link-wrap" style="display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
               <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Ligar manualmente a um Gist existente (link ou ID):</div>
               <input class="form-input" type="text" id="gist-link-input" placeholder="https://gist.github.com/.../abc123..." style="margin-bottom:8px" autocomplete="off">
-              <button class="btn-outline" style="width:100%" onclick="ligarGistManual()">🔗 Ligar este Gist</button>
+              <button class="btn-outline" style="width:100%" onclick="ligarGistManual()">Ligar este Gist</button>
             </div>
           </div>
-
-          <div class="dados-row" style="margin-top:14px">
-            <button class="btn-outline" id="gist-backup-btn" onclick="backupToGist()">☁️ Backup no Gist</button>
-            <button class="btn-outline" id="gist-restore-btn" onclick="restoreFromGist()">⬇️ Restaurar do Gist</button>
-          </div>
-          <div id="gist-last-backup" style="font-size:11px;color:var(--muted);margin-top:8px"></div>
         </div>
       </div>
-
     </section>
 
   </main>
 
-  <!-- FAB -->
-  <button class="fab visible" id="fab-btn" onclick="openFab()">+</button>
   <!-- Scroll to top -->
-  <button class="scroll-top-btn" id="scroll-top-btn" onclick="scrollToTop()" title="Voltar ao topo">↑</button>
+  <button class="scroll-top-btn" id="scroll-top-btn" onclick="scrollToTop()" title="Voltar ao topo" aria-label="Voltar ao topo"><svg class="ic" aria-hidden="true"><use href="#i-cima"/></svg></button>
 
   <!-- BOTTOM TABS -->
   <nav>
     <div class="tab" id="tab-mocidade" onclick="switchTab('mocidade')">
-      <span class="tab-icon">👥</span>
+      <span class="tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-pessoas"/></svg></span>
       <span class="tab-label">Mocidade</span>
     </div>
     <div class="tab" id="tab-servicos" onclick="switchTab('servicos')">
-      <span class="tab-icon">🙏</span>
+      <span class="tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-palavra"/></svg></span>
       <span class="tab-label">Palavras</span>
     </div>
     <div class="tab active" id="tab-agenda" onclick="switchTab('agenda')">
-      <span class="tab-icon">📅</span>
+      <span class="tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-agenda"/></svg></span>
       <span class="tab-label">Agenda</span>
     </div>
     <div class="tab" id="tab-biblia" onclick="switchTab('biblia')">
-      <span class="tab-icon">📖</span>
+      <span class="tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-livro"/></svg></span>
       <span class="tab-label">Bíblia</span>
     </div>
     <div class="tab" id="tab-dados" onclick="switchTab('dados')">
-      <span class="tab-icon">⚙️</span>
+      <span class="tab-icon"><svg class="ic" aria-hidden="true"><use href="#i-dados"/></svg></span>
       <span class="tab-label">Dados</span>
     </div>
   </nav>

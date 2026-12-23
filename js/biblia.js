@@ -352,21 +352,28 @@
       const capCount = (l.capitulos||[]).length;
       const dictCount = (l.dicionario||[]).length;
       const versCount = (l.versiculos||[]).length;
-      const color = test === 'AT' ? 'var(--accent2)' : 'var(--accent4)';
+      const color = test === 'AT' ? '#8B4A2E' : '#7A5C9B';
+      const abrev = BIBLIA_ABREV[l.nome.toLowerCase()] || l.nome.slice(0, 2);
       const card = document.createElement('div');
-      card.style.cssText = `background:var(--surface);border:1px solid var(--border);border-left:3px solid ${color};border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center`;
+      card.className = 'item';
       card.innerHTML = `
-        <div>
-          <div style="font-weight:600;font-size:15px;margin-bottom:4px">${esc(l.nome)}</div>
-          <div style="font-size:11px;color:var(--muted);display:flex;gap:10px">
-            <span>📖 ${capCount} cap.</span>
-            <span>📚 ${dictCount} termos</span>
-            <span>⭐ ${versCount} versículos</span>
+        <div class="linha">
+          <div class="tile avatar" style="${corTile(color)}"><b>${esc(abrev.replace(/[a-zà-ú]/i, c => c.toUpperCase()))}</b></div>
+          <div class="linha-corpo">
+            <div class="linha-palavra">${esc(l.nome)}</div>
+            <div class="linha-sub">${capCount} cap. · ${dictCount} termo${dictCount!==1?'s':''} · ${versCount} versículo${versCount!==1?'s':''}</div>
           </div>
-        </div>
-        <span style="font-size:18px;color:var(--muted)">›</span>`;
+          <span class="seta">${ic('dir')}</span>
+        </div>`;
       card.onclick = () => abrirLivro(realIdx);
       return card;
+    };
+
+    const emLista = (livros) => {
+      const caixa = document.createElement('div');
+      caixa.className = 'lista';
+      livros.forEach(l => caixa.appendChild(renderCard(l)));
+      container.appendChild(caixa);
     };
 
     container.innerHTML = '';
@@ -378,17 +385,17 @@
         lbl.className = 'agenda-section-label';
         lbl.textContent = 'Antigo Testamento';
         container.appendChild(lbl);
-        atList.forEach(l => container.appendChild(renderCard(l)));
+        emLista(atList);
       }
       if (ntList.length) {
         const lbl = document.createElement('div');
         lbl.className = 'agenda-section-label';
         lbl.textContent = 'Novo Testamento';
         container.appendChild(lbl);
-        ntList.forEach(l => container.appendChild(renderCard(l)));
+        emLista(ntList);
       }
     } else {
-      list.forEach(l => container.appendChild(renderCard(l)));
+      emLista(list);
     }
   }
 
@@ -441,13 +448,13 @@
             <div style="font-size:11px;color:${color};font-weight:600">${test === 'AT' ? 'Antigo Testamento' : 'Novo Testamento'}</div>
           </div>
         </div>
-        <button onclick="delLivro(${livroAtualIdx})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:4px 10px;font-size:12px;cursor:pointer;color:#E07B54">🗑</button>
+        <button onclick="delLivro(${livroAtualIdx})" class="btn-icone perigo" aria-label="Apagar livro">${ic('apagar')}</button>
       </div>
 
       <!-- ── Capítulos ── -->
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div class="agenda-section-label" style="margin:0">📖 Explicação</div>
-        <button onclick="openNovoCapitulo()" style="background:${color};color:white;border:none;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer">+ Cap.</button>
+        <div class="agenda-section-label" style="margin:0">Explicação</div>
+        <button onclick="openNovoCapitulo()" style="background:${color};color:white;border:none;border-radius:14px;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer">+ Cap.</button>
       </div>`;
 
     if (!(livro.capitulos||[]).length) {
@@ -456,7 +463,7 @@
       livro.capitulos.forEach((cap, ci) => {
         const preview = _stripInlineMarkup(cap.texto||'').slice(0, 80) + (_stripInlineMarkup(cap.texto||'').length > 80 ? '…' : '');
         html += `
-        <div onclick="verCapitulo(${ci})" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid ${color};border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer">
+        <div onclick="verCapitulo(${ci})" class="lista cartao-livro">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
             <div style="flex:1;min-width:0">
               <div style="font-weight:600;font-size:14px;margin-bottom:3px">Cap. ${cap.num}</div>
@@ -471,15 +478,15 @@
     // ── Dicionário ──
     html += `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;margin-top:8px">
-        <div class="agenda-section-label" style="margin:0">📚 Dicionário</div>
-        <button onclick="openNovoDicionario()" style="background:${color};color:white;border:none;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer">+ Termo</button>
+        <div class="agenda-section-label" style="margin:0">Dicionário</div>
+        <button onclick="openNovoDicionario()" style="background:${color};color:white;border:none;border-radius:14px;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer">+ Termo</button>
       </div>`;
     if (!(livro.dicionario||[]).length) {
       html += `<div style="font-size:13px;color:var(--muted);padding:10px 0 16px;text-align:center">Nenhum termo ainda.</div>`;
     } else {
       livro.dicionario.forEach((t, ti) => {
         html += `
-          <div onclick="verTermo(${ti})" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid ${color};border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer">
+          <div onclick="verTermo(${ti})" class="lista cartao-livro">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <div style="flex:1;min-width:0">
                 <div style="font-weight:600;font-size:14px;margin-bottom:3px">${esc(t.termo)}</div>
@@ -494,15 +501,15 @@
     // ── Versículos bonitos ──
     html += `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div class="agenda-section-label" style="margin:0">⭐ Versículos bonitos</div>
-        <button onclick="openNovoVersiculo()" style="background:${color};color:white;border:none;border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer">+ Vers.</button>
+        <div class="agenda-section-label" style="margin:0">Versículos bonitos</div>
+        <button onclick="openNovoVersiculo()" style="background:${color};color:white;border:none;border-radius:14px;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;cursor:pointer">+ Vers.</button>
       </div>`;
     if (!(livro.versiculos||[]).length) {
       html += `<div style="font-size:13px;color:var(--muted);padding:10px 0 24px;text-align:center">Nenhum versículo ainda.</div>`;
     } else {
       livro.versiculos.forEach((v, vi) => {
         html += `
-          <div onclick="verVersiculo(${vi})" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid ${color};border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer">
+          <div onclick="verVersiculo(${vi})" class="lista cartao-livro">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
               <div style="flex:1;min-width:0">
                 <div style="font-size:11px;font-weight:600;color:${color};margin-bottom:4px">📖 ${esc(v.ref)}</div>
@@ -882,7 +889,7 @@
 
     const CAT_COLOR = {
       'Significado':'#3A6EA8','Onde está escrito':'#8B4A2E','Curiosidades':'#7A5C9B',
-      'Aprofundamento':'#2E7D52','Palavra':'#C07D14','Biografia':'#C0392B',
+      'Aprofundamento':'#2E7D52','Palavra':'#8B6914','Biografia':'#C0392B',
       'Etimologia':'#546E7A','Explicação':'#3D6B4F'
     };
 
@@ -897,20 +904,24 @@
       const ordem = CUR_CATEGORIAS.map(c => c.val).filter(v => grupos[v]);
       container.innerHTML = '';
       ordem.forEach(cat => {
-        const catInfo = CUR_CATEGORIAS.find(c => c.val === cat);
-        const color = CAT_COLOR[cat] || '#757575';
+        const color = CAT_COLOR[cat] || '#6E6661';
         const lbl = document.createElement('div');
         lbl.className = 'agenda-section-label';
-        lbl.innerHTML = `${catInfo?.icon||''} ${esc(cat)}`;
-        lbl.style.color = color;
+        lbl.innerHTML = `<i style="background:${color}"></i>${esc(cat)}`;
         container.appendChild(lbl);
-        grupos[cat].forEach(c => container.appendChild(_makeCurCard(c, color)));
+        const caixa = document.createElement('div');
+        caixa.className = 'lista';
+        grupos[cat].forEach(c => caixa.appendChild(_makeCurCard(c, color)));
+        container.appendChild(caixa);
       });
     } else {
       container.innerHTML = '';
+      const caixa = document.createElement('div');
+      caixa.className = 'lista';
+      container.appendChild(caixa);
       list.forEach(c => {
-        const color = CAT_COLOR[c.categoria||'Curiosidades'] || '#757575';
-        container.appendChild(_makeCurCard(c, color));
+        const color = CAT_COLOR[c.categoria||'Curiosidades'] || '#6E6661';
+        caixa.appendChild(_makeCurCard(c, color));
       });
     }
   }
@@ -932,27 +943,23 @@
     const realIdx = db.curiosidades.indexOf(c);
     const d = new Date(c.criado);
     const dateStr = d.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
-    const catInfo = CUR_CATEGORIAS.find(x => x.val === (c.categoria||'Curiosidades'));
     const preview = _primeiraLinhaTexto(c.texto);
 
     const card = document.createElement('div');
-    card.style.cssText = `background:var(--surface);border:1px solid var(--border);border-left:3px solid ${color};border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer`;
+    card.className = 'item';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;gap:8px">
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
-            <span style="font-size:10px;font-weight:600;color:${color};text-transform:uppercase">${catInfo?.icon||''} ${esc(c.categoria||'Curiosidades')}</span>
-            <span style="font-size:10px;color:var(--muted)">${dateStr}</span>
-          </div>
-          <div style="font-weight:600;font-size:14px;margin-bottom:3px">${esc(c.titulo||'Sem título')}</div>
-          ${c.passagem?`<div style="font-size:11px;color:var(--accent4);margin-bottom:3px">📖 ${esc(c.passagem)}</div>`:''}
-          <div class="nota-preview">${esc(preview)}</div>
+      <div class="linha topo-linha">
+        <div class="linha-corpo">
+          <div class="linha-palavra">${esc(c.titulo||'Sem título')}</div>
+          <div class="linha-sub"><b style="color:${color}">${esc(c.passagem || c.categoria || 'Curiosidades')}</b> · ${dateStr}</div>
+          ${preview ? `<div class="nota-preview">${esc(preview)}</div>` : ''}
         </div>
-        <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
-          <button onclick="event.stopPropagation();openEditCuriosidade(${realIdx})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">✏️</button>
-          <button onclick="event.stopPropagation();delCuriosidade(${realIdx})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:#E07B54">🗑</button>
-        </div>
-      </div>`;
+        ${acoesBtn()}
+      </div>
+      ${acoesBar([
+        { icone: 'editar', texto: 'Editar', onclick: `openEditCuriosidade(${realIdx})` },
+        { icone: 'apagar', texto: 'Apagar', onclick: `delCuriosidade(${realIdx})`, classe: 'perigo' }
+      ])}`;
     card.onclick = () => openVerNota(realIdx);
     return card;
   }
@@ -994,7 +1001,7 @@
     list.sort((a,b) => (a.titulo||'').localeCompare(b.titulo||'', 'pt'));
 
     if (!list.length) {
-      container.style.border = 'none';
+      container.className = '';
       container.innerHTML = `<div class="empty-state" style="padding:30px 0">
         <div class="empty-icon">📍</div>
         <div class="empty-title">${oeeBusca ? 'Nenhum resultado' : 'Nenhum tópico ainda'}</div>
@@ -1003,7 +1010,7 @@
       azNav.innerHTML = '';
       return;
     }
-    container.style.border = '1px solid var(--border)';
+    container.className = 'lista';
 
     // Agrupar por primeira letra do título
     const grupos = {};
@@ -1018,17 +1025,17 @@
     letras.forEach(letra => {
       const header = document.createElement('div');
       header.id = `oee-letra-${letra}`;
-      header.style.cssText = 'position:sticky;top:0;background:var(--bg);padding:6px 14px;font-size:12px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--border);z-index:1';
+      header.className = 'oee-letra';
       header.textContent = letra;
       container.appendChild(header);
 
       grupos[letra].forEach(c => {
         const realIdx = db.curiosidades.indexOf(c);
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--border);cursor:pointer';
+        row.className = 'linha oee-linha';
         row.innerHTML = `
-          <span style="font-size:14px;color:var(--text)">${esc(c.titulo||'Sem título')}</span>
-          <span style="font-size:16px;color:var(--muted);flex-shrink:0;margin-left:8px">›</span>`;
+          <span class="linha-corpo">${esc(c.titulo||'Sem título')}</span>
+          <span class="seta">${ic('dir')}</span>`;
         row.onclick = () => openVerNota(realIdx);
         container.appendChild(row);
       });
@@ -1107,18 +1114,19 @@
     container.innerHTML = list.map(f => {
       const realIdx = db.favoritos.indexOf(f);
       const previewTexto = _stripInlineMarkup(f.texto||'').slice(0, 120) + (_stripInlineMarkup(f.texto||'').length > 120 ? '…' : '');
-      return `<div onclick="openVerFavorito(${realIdx})" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent4);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-          <div style="flex:1;min-width:0">
-            <div style="font-size:12px;font-weight:700;color:var(--accent4);margin-bottom:4px">⭐ ${esc(f.ref)}</div>
-            ${previewTexto ? `<div style="font-size:13px;font-style:italic;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">"${esc(previewTexto)}"</div>` : ''}
-            ${f.nota ? `<div style="font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(_stripInlineMarkup(f.nota))}</div>` : ''}
+      return `<div class="lista item" onclick="openVerFavorito(${realIdx})">
+        <div class="linha topo-linha">
+          <div class="linha-corpo">
+            <div class="linha-palavra" style="color:var(--accent4)">${esc(f.ref)}</div>
+            ${previewTexto ? `<div class="linha-verso">“${esc(previewTexto)}”</div>` : ''}
+            ${f.nota ? `<div class="nota-preview">${esc(_stripInlineMarkup(f.nota))}</div>` : ''}
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
-            <button onclick="event.stopPropagation();openEditFavorito(${realIdx})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">✏️</button>
-            <button onclick="event.stopPropagation();delFavorito(${realIdx})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:#E07B54">🗑</button>
-          </div>
+          ${acoesBtn()}
         </div>
+        ${acoesBar([
+          { icone: 'editar', texto: 'Editar', onclick: `openEditFavorito(${realIdx})` },
+          { icone: 'apagar', texto: 'Apagar', onclick: `delFavorito(${realIdx})`, classe: 'perigo' }
+        ])}
       </div>`;
     }).join('');
   }

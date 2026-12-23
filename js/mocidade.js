@@ -114,14 +114,18 @@
     container.innerHTML = list.map(s => {
       const { presentes, ausentes, justificadas } = contarVisiveis(s.registros);
       const d = new Date(s.data + 'T00:00:00');
-      const dateStr = d.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-      return `<div onclick="openEditSessaoPresenca('${s.id}')" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--tab-moc);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;cursor:pointer">
-        <div style="font-weight:600;font-size:14px;margin-bottom:4px;text-transform:capitalize">${dateStr}</div>
-        <div style="font-size:12px;color:var(--muted);display:flex;gap:12px">
-          <span style="color:#2E7D52">✓ ${presentes} presentes</span>
-          <span style="color:#E07B54">✗ ${ausentes} ausentes</span>
-          ${justificadas ? `<span style="color:#C07D14">⚠ ${justificadas} justif.</span>` : ''}
+      const dateStr = d.toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'});
+      return `<div class="lista cartao-linha" onclick="openEditSessaoPresenca('${s.id}')">
+        ${dataTile(s.data, '#3D6B4F')}
+        <div class="linha-corpo">
+          <div class="linha-titulo">${dateStr}</div>
+          <div class="linha-sub contagem">
+            <span style="color:#2E7D52">${presentes} presentes</span>
+            <span style="color:#A8481C">${ausentes} ausentes</span>
+            ${justificadas ? `<span style="color:#8B6914">${justificadas} justif.</span>` : ''}
+          </div>
         </div>
+        <span class="seta">${ic('dir')}</span>
       </div>`;
     }).join('');
   }
@@ -352,10 +356,10 @@
 
     // ── Faixas ──
     const FAIXAS = [
-      { id: 'critico',      label: '🔴 Crítico',      min: 0,  max: 40,  color: '#C0392B' },
-      { id: 'insuficiente', label: '🟠 Insuficiente',  min: 41, max: 59,  color: '#E07B54' },
-      { id: 'bom',          label: '🟡 Bom',           min: 60, max: 79,  color: '#C07D14' },
-      { id: 'excelente',    label: '🟢 Excelente',     min: 80, max: 100, color: '#2E7D52' },
+      { id: 'critico',      label: 'Crítico',      min: 0,  max: 40,  color: '#C0392B' },
+      { id: 'insuficiente', label: 'Insuficiente',  min: 41, max: 59,  color: '#A8481C' },
+      { id: 'bom',          label: 'Bom',           min: 60, max: 79,  color: '#8B6914' },
+      { id: 'excelente',    label: 'Excelente',     min: 80, max: 100, color: '#2E7D52' },
     ];
 
     const grupos = {};
@@ -371,77 +375,47 @@
     const criticos = grupos['critico'].length;
 
     let html = `
-      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:16px;display:flex;gap:12px">
-        <div style="flex:1;text-align:center;border-right:1px solid var(--border)">
-          <div style="font-size:22px;font-weight:700;color:var(--accent)">${media}%</div>
-          <div style="font-size:11px;color:var(--muted)">Média geral</div>
-        </div>
-        <div style="flex:1;text-align:center">
-          <div style="font-size:22px;font-weight:700;color:#C0392B">${criticos}</div>
-          <div style="font-size:11px;color:var(--muted)">Abaixo de 40%</div>
-        </div>
+      <div class="moc-stats duas">
+        <div class="moc-stat"><div class="moc-stat-num" style="color:var(--accent)">${media}%</div><div class="moc-stat-label">Média geral</div></div>
+        <div class="moc-stat"><div class="moc-stat-num" style="color:#C0392B">${criticos}</div><div class="moc-stat-label">Abaixo de 40%</div></div>
+      </div>`;
+
+    const faixaHtml = (id, nome, cor, n, corpo) => `
+      <div class="grupo" id="faixa-${id}">
+        <button class="grupo-cab" aria-expanded="false" onclick="toggleFaixaPresenca('${id}')" id="faixa-header-${id}">
+          <span class="ponto" style="background:${cor}"></span>
+          <span class="grupo-nome">${nome}</span>
+          <span class="grupo-n">${n} ${n !== 1 ? 'jovens' : 'jovem'}</span>
+          <span class="grupo-seta">${ic('baixo')}</span>
+        </button>
+        <div class="grupo-corpo" id="faixa-body-${id}">${corpo}</div>
       </div>`;
 
     // ── Faixas colapsáveis (todas fechadas por padrão) ──
     FAIXAS.forEach(f => {
       const lista = grupos[f.id];
       if (!lista.length) return;
-      html += `
-        <div style="margin-bottom:8px">
-          <div onclick="toggleFaixaPresenca('${f.id}')" id="faixa-header-${f.id}"
-            style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-left:4px solid ${f.color};border-radius:12px;cursor:pointer">
-            <span style="font-size:13px;font-weight:700;color:${f.color}">${f.label}</span>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:11px;color:var(--muted)">${lista.length} ${lista.length!==1?'jovens':'jovem'}</span>
-              <span id="faixa-arrow-${f.id}" style="font-size:16px;color:var(--muted);transition:transform .2s;display:inline-block">▾</span>
-            </div>
-          </div>
-          <div id="faixa-body-${f.id}" style="display:none;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden">
-            ${lista.map((r,i) => `
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;${i>0?'border-top:1px solid var(--border)':''}">
-                <span style="font-size:13px;font-weight:500">${esc(r.nome)}</span>
-                <div style="text-align:right">
-                  <div style="font-size:14px;font-weight:700;color:${f.color}">${r.pct}%</div>
-                  <div style="font-size:10px;color:var(--muted)">${r.presentes}/${r.total}</div>
-                </div>
-              </div>`).join('')}
-          </div>
-        </div>`;
+      html += faixaHtml(f.id, f.label, f.color, lista.length, lista.map(r => `
+        <div class="item"><div class="linha">
+          <div class="linha-corpo"><div class="linha-titulo">${esc(r.nome)}</div><div class="linha-sub">${r.presentes} de ${r.total} reuniões</div></div>
+          <b class="pct" style="color:${f.color}">${r.pct}%</b>
+        </div></div>`).join(''));
     });
 
     // ── Sem registos (colapsável, fechado por padrão) ──
     if (semDados.length) {
-      html += `
-        <div style="margin-bottom:8px">
-          <div onclick="toggleFaixaPresenca('semdados')" id="faixa-header-semdados"
-            style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer;opacity:0.7">
-            <span style="font-size:13px;font-weight:700;color:var(--muted)">⚪ Sem registos ainda</span>
-            <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:11px;color:var(--muted)">${semDados.length} ${semDados.length!==1?'jovens':'jovem'}</span>
-              <span id="faixa-arrow-semdados" style="font-size:16px;color:var(--muted);transition:transform .2s;display:inline-block">▾</span>
-            </div>
-          </div>
-          <div id="faixa-body-semdados" style="display:none;border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;opacity:0.7">
-            ${semDados.map((r,i) => `
-              <div style="padding:10px 14px;${i>0?'border-top:1px solid var(--border)':''}">
-                <span style="font-size:13px;font-weight:500">${esc(r.nome)}</span>
-              </div>`).join('')}
-          </div>
-        </div>`;
+      html += faixaHtml('semdados', 'Sem registos ainda', '#A39A94', semDados.length, semDados.map(r => `
+        <div class="item"><div class="linha"><div class="linha-corpo"><div class="linha-titulo">${esc(r.nome)}</div></div></div></div>`).join(''));
     }
 
     container.innerHTML = html;
   }
 
   function toggleFaixaPresenca(id) {
-    const body = document.getElementById('faixa-body-' + id);
-    const arrow = document.getElementById('faixa-arrow-' + id);
-    const header = document.getElementById('faixa-header-' + id);
-    if (!body) return;
-    const open = body.style.display === 'block';
-    body.style.display = open ? 'none' : 'block';
-    if (arrow) arrow.style.transform = open ? 'rotate(0deg)' : 'rotate(180deg)';
-    if (header) header.style.borderRadius = open ? '12px' : '12px 12px 0 0';
+    const grupo = document.getElementById('faixa-' + id);
+    if (!grupo) return;
+    const aberto = grupo.classList.toggle('aberto');
+    document.getElementById('faixa-header-' + id)?.setAttribute('aria-expanded', String(aberto));
   }
 
   function filterByAtencao() {
@@ -696,6 +670,31 @@
       return;
     }
 
+    // Um grupo que abre e fecha (começa sempre fechado). Com busca ativa, mostra logo os resultados.
+    const renderGrupo = (chave, nome, jovens) => {
+      const aberto = !!search || collapsedCats[chave] === false;
+      const atencao = jovens.filter(j => j.ativo !== false && daysSince(lastInteraction(j)) > 15).length;
+      const grupo = document.createElement('div');
+      grupo.className = 'grupo' + (aberto ? ' aberto' : '') + (chave === '__inativo__' ? ' inativos' : '');
+      const cab = document.createElement('button');
+      cab.className = 'grupo-cab';
+      cab.setAttribute('aria-expanded', String(aberto));
+      cab.innerHTML = `
+        <span class="grupo-nome">${esc(nome)}</span>
+        <span class="grupo-n">${jovens.length}</span>
+        ${atencao ? `<span class="pill" style="${corTile('#A8481C')}">${atencao} atenção</span>` : ''}
+        <span class="grupo-seta">${ic('baixo')}</span>`;
+      cab.onclick = () => toggleCat(chave);
+      grupo.appendChild(cab);
+      if (aberto) {
+        const corpo = document.createElement('div');
+        corpo.className = 'grupo-corpo';
+        jovens.forEach(j => corpo.appendChild(renderCard(j)));
+        grupo.appendChild(corpo);
+      }
+      container.appendChild(grupo);
+    };
+
     const useGroups = mocFilter === 'todos' || mocFilter === 'atencao';
     const cats = ['Jovem Moça','Criança Menina','Menina menor de 6','Jovem Moço','Criança Menino','Menino menor de 6'];
     const today = new Date();
@@ -705,7 +704,8 @@
       const dot = getStatusDot(jovem);
       const last = lastInteraction(jovem);
       const d = daysSince(last);
-      const statusText = d === Infinity ? 'Sem interação' : `${d}d atrás`;
+      const statusText = d === Infinity ? 'Sem interação' : d <= 0 ? 'hoje' : d === 1 ? 'há 1 dia' : `há ${d} dias`;
+      const cor = { alert: '#A8481C', warn: '#8B6914' }[dot] || '#3D6B4F';
       const anivStr = jovem.aniv || '';
       let anivBadge = '';
       let anivDisplay = '';
@@ -718,25 +718,23 @@
         // Show age if year available
         const idade = calcIdade(anivStr);
         if (idade !== null) {
-          anivDisplay = `${anivStr} · ${idade} anos`;
+          anivDisplay = `${idade} ${idade === 1 ? 'ano' : 'anos'} · ${anivStr}`;
         } else {
           anivDisplay = anivStr;
         }
       }
       const card = document.createElement('div');
-      card.className = `person-card ${dot === 'alert' ? 'needs-attention' : ''}`;
-      card.style.cursor = 'pointer';
+      card.className = 'item';
+      const iniciais = jovem.name.replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(p => !/^(d[aeo]s?|e)$/i.test(p));
+      const sigla = ((iniciais[0] || '?')[0] + (iniciais.length > 1 ? iniciais[iniciais.length - 1][0] : '')).toUpperCase();
       card.innerHTML = `
-        <div class="pc-top" style="margin-bottom:0">
-          <div>
-            <div class="pc-name">${jovem.auxiliar ? '🖋️ ' : ''}${esc(jovem.name)}${anivBadge}</div>
-            ${anivStr ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">🎂 ${anivDisplay}</div>` : ''}
+        <div class="linha">
+          <div class="tile avatar" style="${corTile(cor)}"><b>${esc(sigla)}</b></div>
+          <div class="linha-corpo">
+            <div class="linha-titulo">${jovem.auxiliar ? '🖋️ ' : ''}${esc(jovem.name)}${anivBadge}</div>
+            ${anivStr ? `<div class="linha-sub">${esc(anivDisplay)}</div>` : ''}
           </div>
-          <div class="pc-status">
-            <div class="pc-dot ${dot}"></div>
-            <span>${statusText}</span>
-            <span style="color:var(--border);margin-left:4px;font-size:16px">›</span>
-          </div>
+          <span class="status" style="color:${cor}">${statusText}</span>
         </div>`;
       card.onclick = () => openPerfil(idx);
       return card;
@@ -752,8 +750,10 @@
 
       cats.forEach(cat => {
         if (!grouped[cat] || grouped[cat].length === 0) return;
-        // Sort oldest first (highest age = lowest birth year)
+        // Primeiro quem precisa de atenção; depois do mais velho para o mais novo
+        const precisa = j => daysSince(lastInteraction(j)) > 15;
         grouped[cat].sort((a, b) => {
+          if (precisa(a) !== precisa(b)) return precisa(a) ? -1 : 1;
           const partsA = (a.aniv || '').split('/');
           const partsB = (b.aniv || '').split('/');
           const hasYearA = partsA.length === 3;
@@ -765,57 +765,22 @@
           const dateB = new Date(parseInt(partsB[2]), parseInt(partsB[1])-1, parseInt(partsB[0]));
           return dateA - dateB; // oldest (earlier date) first
         });
-        const isCollapsed = !!collapsedCats[cat];
-        const count = grouped[cat].length;
-
-        const header = document.createElement('div');
-        header.className = 'toggle-header' + (isCollapsed ? ' closed' : '');
-        header.innerHTML = `
-          <span class="toggle-header-label">${esc(cat)} <span style="font-weight:400;font-size:11px">(${count})</span></span>
-          <i class="toggle-chevron${isCollapsed ? '' : ' open'}">▾</i>`;
-        header.onclick = () => toggleCat(cat);
-
-        const cardsWrap = document.createElement('div');
-        cardsWrap.className = 'toggle-cards';
-        cardsWrap.style.display = isCollapsed ? 'none' : 'block';
-        grouped[cat].forEach(jovem => cardsWrap.appendChild(renderCard(jovem)));
-
-        container.appendChild(header);
-        if (!isCollapsed) container.appendChild(cardsWrap);
+        renderGrupo(cat, EXP_GRUPOS.find(g => g[0] === cat)?.[1] || cat, grouped[cat]);
       });
 
       // ── Inativos section (only in "todos" filter) ──
       if (mocFilter === 'todos') {
         const inativos = db.jovens.filter(j => j.ativo === false && j.name.toLowerCase().includes(search));
         if (inativos.length) {
-          const CAT_INATIVO = '__inativo__';
-          const isCollapsed = collapsedCats[CAT_INATIVO] !== false;
-          const sep = document.createElement('div');
-          sep.style.cssText = 'border-top:1px dashed var(--border);margin:10px 0 8px';
-          container.appendChild(sep);
-
-          const header = document.createElement('div');
-          header.className = 'toggle-header' + (isCollapsed ? ' closed' : '');
-          header.style.opacity = '0.75';
-          header.innerHTML = `
-            <span class="toggle-header-label">Inativos <span style="font-weight:400;font-size:11px">(${inativos.length})</span></span>
-            <i class="toggle-chevron${isCollapsed ? '' : ' open'}">▾</i>`;
-          header.onclick = () => { collapsedCats[CAT_INATIVO] = !collapsedCats[CAT_INATIVO]; renderTracker(); };
-
-          container.appendChild(header);
-
-          if (!isCollapsed) {
-            const cardsWrap = document.createElement('div');
-            cardsWrap.className = 'toggle-cards';
-            cardsWrap.style.opacity = '0.75';
-            inativos.forEach(jovem => cardsWrap.appendChild(renderCard(jovem)));
-            container.appendChild(cardsWrap);
-          }
+          renderGrupo('__inativo__', 'Inativos', inativos);
         }
       }
     } else {
-      // Single filter — flat list, no groups
-      list.forEach(jovem => container.appendChild(renderCard(jovem)));
+      // Um só grupo escolhido no filtro — lista já aberta
+      const lista = document.createElement('div');
+      lista.className = 'lista';
+      list.forEach(jovem => lista.appendChild(renderCard(jovem)));
+      container.appendChild(lista);
     }
   }
 
@@ -1174,19 +1139,18 @@
       const totalPart = (v.convidados||[]).length;
       const confirmados = (v.convidados||[]).filter(c=>c.confirmado).length;
       const totalCarros = (v.carros||[]).length + 1;
-      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;cursor:pointer" onclick="openViagemDetail(${v._idx})">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
-          <div style="flex:1">
-            <div style="font-size:16px;font-weight:600;letter-spacing:-0.2px;margin-bottom:4px">📍 ${esc(v.destino||'Sem destino')}</div>
-            ${v.evento ? `<div style="font-size:12px;color:var(--accent3);margin-bottom:4px">🗓 ${esc(v.evento)}</div>` : ''}
-            <div style="font-size:12px;color:var(--muted)">${dateStr}</div>
-            <div style="display:flex;gap:8px;margin-top:6px">
-              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:100px;padding:2px 8px">👥 ${confirmados}/${totalPart}</span>
-              <span style="font-size:11px;background:var(--bg);border:1px solid var(--border);border-radius:100px;padding:2px 8px">🚗 ${totalCarros} carro${totalCarros!==1?'s':''}</span>
-            </div>
+      return `<div class="lista cartao-linha" onclick="openViagemDetail(${v._idx})">
+        ${dataTile(v.dataIda, '#3D6B4F')}
+        <div class="linha-corpo">
+          <div class="linha-palavra">${esc(v.destino||'Sem destino')}</div>
+          ${v.evento ? `<div class="linha-sub">${esc(v.evento)}</div>` : ''}
+          <div class="linha-sub">${dateStr}</div>
+          <div class="linha-tags">
+            <span class="pill neutra">${confirmados}/${totalPart} convidados</span>
+            <span class="pill neutra">${totalCarros} carro${totalCarros!==1?'s':''}</span>
           </div>
-          <span style="font-size:20px;color:var(--muted)">›</span>
         </div>
+        <span class="seta">${ic('dir')}</span>
       </div>`;
     }).join('');
   }
@@ -1225,15 +1189,15 @@
       <div class="vd-header">
         <button class="vd-back" onclick="closeViagemDetail()">‹ Voltar</button>
         <div style="flex:1">
-          <div class="vd-title">📍 ${esc(v.destino||'Sem destino')}</div>
-          <div class="vd-meta">${v.evento ? '🗓 '+esc(v.evento)+' · ' : ''}${dateStr}</div>
+          <div class="vd-title">${esc(v.destino||'Sem destino')}</div>
+          <div class="vd-meta">${v.evento ? esc(v.evento)+' · ' : ''}${dateStr}</div>
         </div>
-        <button onclick="delViagemFromDetail()" style="background:none;border:none;color:#E07B54;font-size:18px;cursor:pointer">🗑</button>
+        <button onclick="delViagemFromDetail()" class="btn-icone perigo" aria-label="Apagar viagem">${ic('apagar')}</button>
       </div>
 
       <!-- EDITAR INFO -->
       <div class="card" style="margin-bottom:18px;display:flex;flex-direction:column;gap:10px">
-        <div class="vd-section-title" style="margin-bottom:0">✏️ Editar</div>
+        <div class="vd-section-title" style="margin-bottom:0">Editar</div>
         <div>
           <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Destino</div>
           <div class="ac-wrap">
@@ -1278,7 +1242,7 @@
       <!-- CARROS -->
       <div class="vd-section">
         <div class="vd-section-title">🚗 Organização dos carros</div>
-        <div class="carro-card" style="border-color:var(--accent);border-left-width:3px">
+        <div class="carro-card" style="border-color:var(--accent)">
           <div class="carro-header">
             <div class="carro-titulo">🚙 Meu carro</div>
             <div style="display:flex;align-items:center;gap:8px">
@@ -1686,6 +1650,8 @@
   function openFab() {
     const activeSection = document.querySelector('.section.active')?.id || '';
     if (activeSection === 'sec-servicos') { openNovoServico(); return; }
+    if (activeSection === 'sec-agenda') { openNovoEvento(); return; }
+    if (activeSection === 'sec-dados') return;
     if (activeSection === 'sec-biblia') {
       const leitTab = document.getElementById('biblia-leitura');
       const livrosTab = document.getElementById('biblia-livros');
@@ -2110,8 +2076,8 @@
     // Tag filter bar
     const allTags = getAllTags();
     tagBar.innerHTML = allTags.length ? [
-      `<span onclick="setIdeiaTagFilter(null)" style="cursor:pointer;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:500;background:${ideiaTagFilter === null ? 'var(--text)' : 'var(--surface)'};color:${ideiaTagFilter === null ? 'white' : 'var(--muted)'};border:1px solid var(--border)">Todas</span>`,
-      ...allTags.map(t => `<span onclick="setIdeiaTagFilter('${escJs(t)}')" style="cursor:pointer;border-radius:100px;padding:4px 12px;font-size:12px;font-weight:500;background:${ideiaTagFilter === t ? 'var(--accent)' : 'var(--surface)'};color:${ideiaTagFilter === t ? 'white' : 'var(--muted)'};border:1px solid var(--border)">${esc(t)}</span>`)
+      `<div class="filter-chip${ideiaTagFilter === null ? ' active' : ''}" onclick="setIdeiaTagFilter(null)">Todas</div>`,
+      ...allTags.map(t => `<div class="filter-chip${ideiaTagFilter === t ? ' active' : ''}" onclick="setIdeiaTagFilter('${escJs(t)}')">${esc(t)}</div>`)
     ].join('') : '';
 
     // Filter ideias
@@ -2133,21 +2099,22 @@
       const dateStr = d.toLocaleDateString('pt-BR', {day:'numeric', month:'short', year:'numeric'});
       const preview = (idea.texto || '').slice(0, 120) + ((idea.texto||'').length > 120 ? '…' : '');
       const tagsHtml = (idea.tags||[]).map(t =>
-        `<span style="background:var(--accent);color:white;border-radius:100px;padding:2px 8px;font-size:11px;font-weight:500">${esc(t)}</span>`
+        `<span class="pill" style="${corTile('#3D6B4F')}">${esc(t)}</span>`
       ).join('');
-      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
-          <div style="flex:1">
-            ${idea.titulo ? `<div style="font-weight:600;font-size:14px;margin-bottom:2px">${esc(idea.titulo)}</div>` : ''}
-            <div style="font-size:12px;color:var(--muted)">${dateStr}${idea.editado ? ' · editado' : ''}</div>
+      return `<div class="lista item">
+        <div class="linha topo-linha">
+          <div class="linha-corpo">
+            ${idea.titulo ? `<div class="linha-palavra">${esc(idea.titulo)}</div>` : ''}
+            <div class="linha-sub">${dateStr}${idea.editado ? ' · editado' : ''}</div>
+            ${preview ? `<div class="linha-texto">${esc(preview)}</div>` : ''}
+            ${tagsHtml ? `<div class="linha-tags">${tagsHtml}</div>` : ''}
           </div>
-          <div style="display:flex;gap:4px;flex-shrink:0">
-            <button onclick="openEditIdeia(${realIdx})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer">✏️</button>
-            <button onclick="delIdeia(${realIdx})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;color:#E07B54">🗑</button>
-          </div>
+          ${acoesBtn()}
         </div>
-        ${preview ? `<div style="font-size:13px;color:var(--text);margin-bottom:8px;white-space:pre-wrap">${esc(preview)}</div>` : ''}
-        ${tagsHtml ? `<div style="display:flex;flex-wrap:wrap;gap:4px">${tagsHtml}</div>` : ''}
+        ${acoesBar([
+          { icone: 'editar', texto: 'Editar', onclick: `openEditIdeia(${realIdx})` },
+          { icone: 'apagar', texto: 'Apagar', onclick: `delIdeia(${realIdx})`, classe: 'perigo' }
+        ])}
       </div>`;
     }).join('');
   }
@@ -2371,15 +2338,22 @@
       const [y,m,d] = enc.data.split('-');
       const dateStr = `${d}/${m}/${y}`;
       const presentes = (enc.presentes || []);
-      return `<div onclick="openVerEncontro(${i})" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer">
-        <div style="flex:1;min-width:0">
-          <div style="font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(enc.nome)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px">📅 ${dateStr} · 👥 ${presentes.length} presente${presentes.length !== 1 ? 's' : ''}${enc.notas ? ' · ' + esc(enc.notas) : ''}</div>
+      return `<div class="lista item">
+        <div class="linha">
+          <div class="linha-toque" onclick="openVerEncontro(${i})">
+            ${dataTile(enc.data, '#3D6B4F')}
+            <div class="linha-corpo">
+              <div class="linha-palavra">${esc(enc.nome)}</div>
+              <div class="linha-sub">${dateStr} · ${presentes.length} presente${presentes.length !== 1 ? 's' : ''}</div>
+              ${enc.notas ? `<div class="linha-nota">${esc(enc.notas)}</div>` : ''}
+            </div>
+          </div>
+          ${acoesBtn()}
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0">
-          <button onclick="event.stopPropagation();openEditEncontro(${i})" style="background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer">✏️</button>
-          <button onclick="event.stopPropagation();deleteEncontro(${i})" style="background:none;border:1px solid #fbddd5;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;color:#E07B54">🗑</button>
-        </div>
+        ${acoesBar([
+          { icone: 'editar', texto: 'Editar', onclick: `openEditEncontro(${i})` },
+          { icone: 'apagar', texto: 'Apagar', onclick: `deleteEncontro(${i})`, classe: 'perigo' }
+        ])}
       </div>`;
     }).join('');
   }

@@ -9,7 +9,7 @@
     document.getElementById('sec-' + name).classList.add('active');
     document.getElementById('tab-' + name).classList.add('active');
     // Show/hide FAB + agenda trigger
-    document.getElementById('fab-btn').classList.toggle('visible', ['mocidade','servicos','biblia'].includes(name));
+    document.getElementById('fab-btn').classList.toggle('visible', name !== 'dados');
     if (name === 'mocidade') {
       const trackerTab = document.querySelector('.moc-inner-tab');
       if (trackerTab) setMocTab(trackerTab, 'tracker');
@@ -19,29 +19,25 @@
     if (name === 'agenda')   { renderCalendar(); renderAgenda(); }
     if (name === 'dados')    { updateStats(); renderGistStatus(); }
     if (name === 'biblia')   { resetBibliaParaLeitura(); }
-    // ── Dynamic header color per tab ──
-    const tabColors = {
-      mocidade: 'var(--tab-moc)',
-      servicos:  'var(--tab-serv)',
-      agenda:    'var(--tab-ag)',
-      biblia:    'var(--tab-bib)',
-      dados:     'var(--tab-dad)'
-    };
-    const hdr = document.querySelector('header');
-    if (hdr) hdr.style.background = tabColors[name] || 'var(--tab-ag)';
+    // ── Título da aba (a cor vem de body[data-tab] → --sec) ──
+    const tabTitulos = { mocidade: 'Mocidade', servicos: 'Palavras', agenda: 'Agenda', biblia: 'Bíblia', dados: 'Dados' };
+    const tit = tabTitulos[name] || tabTitulos.agenda;
+    document.getElementById('header-aba').innerHTML = `<span>${tit.slice(0, 2)}</span>${tit.slice(2)}`;
     document.body.dataset.tab = name;
     const tcMeta = document.querySelector('meta[name="theme-color"]');
     if (tcMeta) tcMeta.content = getComputedStyle(document.body).getPropertyValue('--sec').trim() || '#3A6EA8';
     // ── Verso por aba ──
     const tabVerses = {
-      mocidade: '1Jo 2:14 "Jovens, sois fortes, e a palavra de Deus permanece em vós"',
-      servicos:  'Tg 1:22 "sede cumpridores da palavra e não somente ouvintes"',
-      agenda:    'Js 1:9 "Esforça-te e tem bom ânimo"',
-      biblia:    'Jo 5:39 "Examinais as Escrituras, porque julgais ter nelas a vida eterna"',
-      dados:     'Sl 23 "O Senhor é o meu pastor; nada me faltará"'
+      mocidade: '“Jovens, sois fortes, e a palavra de Deus permanece em vós” 1Jo\u00a02:14',
+      servicos:  '“Sede cumpridores da palavra e não somente ouvintes” Tg\u00a01:22',
+      agenda:    '“Esforça-te e tem bom ânimo” Js\u00a01:9',
+      biblia:    '“Examinais as Escrituras, porque julgais ter nelas a vida eterna” Jo\u00a05:39',
+      dados:     '“O Senhor é o meu pastor; nada me faltará” Sl\u00a023'
     };
     const verseEl = document.getElementById('header-verse');
     if (verseEl) verseEl.textContent = tabVerses[name] || tabVerses.agenda;
+    // O cabeçalho rola com a página: cada aba abre sempre no topo
+    document.querySelector('main')?.scrollTo({ top: 0, behavior: 'instant' });
     // ── Botão Voltar: regista a aba (só se for diferente do topo do stack) ──
     if (!semHistorico) {
       const top = _navStack[_navStack.length - 1];

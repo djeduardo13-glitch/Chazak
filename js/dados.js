@@ -87,7 +87,7 @@
     }
     container.innerHTML = list.map((l, i) => `
       <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;font-size:13px">
-        <span>📍 ${esc(l)}</span>
+        <span>${esc(l)}</span>
         <button onclick="delLuogo(${i})" style="background:none;border:none;color:#E07B54;font-size:16px;cursor:pointer;padding:0 4px;line-height:1">×</button>
       </div>`).join('');
   }
@@ -123,7 +123,7 @@
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     const today = new Date().toISOString().slice(0,10).replace(/-/g,'_');
-    a.download = `Chazak_backup_${today}_(v5.11.0).json`;
+    a.download = `Chazak_backup_${today}_(v5.12.0).json`;
     a.click();
   }
 
