@@ -52,6 +52,50 @@
   }
 
   // ══════════════════════════════════════════
+  // GAVETAS POR ANO — os anos que já passaram ficam fechados no fim da lista
+  // (ex.: "2026"). Só muda como se mostra: os dados não são movidos.
+  // 2026 já fica arquivado; a partir daí é automático (em 2028 fecha 2027, etc.).
+  // ══════════════════════════════════════════
+  function anoArquivado(ano) {
+    return Number(ano) <= Math.max(2026, new Date().getFullYear() - 1);
+  }
+  // O que o utilizador abriu ou fechou à mão; switchTab limpa (volta tudo ao normal)
+  var gavetas = {};
+  function toggleGaveta(btn) {
+    const g = btn.closest('.grupo');
+    const aberto = g.classList.toggle('aberto');
+    btn.setAttribute('aria-expanded', String(aberto));
+    gavetas[g.dataset.gaveta] = aberto;
+  }
+  function gaveta(chave, nome, contagem, corpo, { aberta = false, forcar = false, classe = '' } = {}) {
+    const aberto = forcar || (gavetas[chave] ?? aberta);
+    return `<div class="grupo ${classe}${aberto ? ' aberto' : ''}" data-gaveta="${chave}">
+      <button class="grupo-cab" aria-expanded="${aberto}" onclick="toggleGaveta(this)">
+        <span class="grupo-nome">${nome}</span>
+        <span class="grupo-n">${contagem}</span>
+        <span class="grupo-seta">${ic('baixo')}</span>
+      </button>
+      <div class="grupo-corpo">${corpo}</div>
+    </div>`;
+  }
+  // lista → HTML: primeiro os itens atuais, depois uma gaveta por cada ano passado.
+  // anoDe(item) dá o ano; desenhar(itens, arquivado) dá o HTML; contar(n) dá o texto da contagem.
+  function porAno(secao, lista, anoDe, desenhar, contar, forcar = false) {
+    const atuais = [], anos = {};
+    lista.forEach(x => {
+      const ano = anoDe(x);
+      if (ano && anoArquivado(ano)) (anos[ano] = anos[ano] || []).push(x);
+      else atuais.push(x);
+    });
+    const vazio = forcar ? '' : '<div class="rodape-lista">Os registos novos aparecem aqui.</div>';
+    return (atuais.length ? desenhar(atuais, false) : vazio) +
+      Object.keys(anos).sort((a, b) => b - a).map(ano =>
+        gaveta(`${secao}-${ano}`, ano, contar(anos[ano].length), desenhar(anos[ano], true), { forcar, classe: 'ano' })
+      ).join('');
+  }
+  function plural(n, um, varios) { return `${n} ${n === 1 ? um : varios}`; }
+
+  // ══════════════════════════════════════════
   // DIÁLOGOS PERSONALIZADOS — substituem os alert/confirm nativos do navegador (D10)
   // Reutilizam o mesmo estilo visual dos outros modais da app.
   // ══════════════════════════════════════════

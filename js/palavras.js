@@ -22,8 +22,6 @@
     if (!container) return;
 
     const hoje = new Date();
-    const mesAtual = hoje.getMonth();
-    const anoAtual = hoje.getFullYear();
 
     let list = (db.servicos || []).slice().sort((a,b) => b.data.localeCompare(a.data));
     if (servFilter !== 'todos') list = list.filter(s => s.tipo === servFilter);
@@ -55,74 +53,47 @@
       'Ensaio Regional':'#A0522D','Santa Ceia':'#7A5C9B','Reunião Ministerial / Conselhos':'#546E7A'};
     const MESES_FULL = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-    // ── Agrupar por ano-mês ──
-    const grupos = {};
-    list.forEach(s => {
-      const key = s.data.slice(0,7); // "2026-03"
-      if (!grupos[key]) grupos[key] = [];
-      grupos[key].push(s);
-    });
-    const keys = Object.keys(grupos).sort((a,b) => b.localeCompare(a)); // mais recente primeiro
-
-    container.innerHTML = '';
-    keys.forEach(key => {
-      const [ano, mesStr] = key.split('-');
-      const mesIdx = parseInt(mesStr) - 1;
-      const isCurrent = mesIdx === mesAtual && parseInt(ano) === anoAtual;
-      const isPast = new Date(parseInt(ano), mesIdx+1, 1) <= hoje;
-      const isOpen = isCurrent || !isPast || !!servBusca.trim();
-
-      const section = document.createElement('div');
-      section.className = 'grupo' + (isOpen ? ' aberto' : '');
-
-      // Cabeçalho do mês (abre e fecha)
-      const header = document.createElement('button');
-      header.className = 'grupo-cab';
-      header.setAttribute('aria-expanded', String(isOpen));
-      header.innerHTML = `
-        <span class="grupo-nome">${MESES_FULL[mesIdx]} ${ano}</span>
-        <span class="grupo-n">${grupos[key].length} registo${grupos[key].length!==1?'s':''}</span>
-        <span class="grupo-seta">${ic('baixo')}</span>`;
-
-      const body = document.createElement('div');
-      body.className = 'grupo-corpo';
-
-      grupos[key].forEach(s => {
-        const realIdx = db.servicos.indexOf(s);
-        const color = COLOR[s.tipo] || '#6E6661';
-        const detalhes = [s.local, s.recitativos ? s.recitativos + ' recitativos' : ''].filter(Boolean).map(esc).join(' · ');
-        const row = document.createElement('div');
-        row.className = 'item';
-        row.innerHTML = `
-          <div class="linha">
-            ${dataTile(s.data, color)}
-            <div class="linha-corpo">
-              <div class="linha-palavra">${esc(s.palavra || s.tipo || 'Sem palavra')}</div>
-              ${detalhes ? `<div class="linha-sub">${detalhes}</div>` : ''}
-              ${s.notas ? `<div class="linha-nota">${esc(s.notas)}</div>` : ''}
-              <div class="linha-tags">
-                ${s.tipo ? `<span class="pill" style="${corTile(color)}">${esc(s.tipo)}</span>` : ''}
-                ${s._eventoRef ? '<span class="pill neutra">agenda</span>' : ''}
-              </div>
-            </div>
-            ${acoesBtn()}
+    const linhaHtml = s => {
+      const realIdx = db.servicos.indexOf(s);
+      const color = COLOR[s.tipo] || '#6E6661';
+      const detalhes = [s.local, s.recitativos ? s.recitativos + ' recitativos' : ''].filter(Boolean).map(esc).join(' · ');
+      return `<div class="item">
+        <div class="linha">
+          ${dataTile(s.data, color)}
+          <div class="linha-corpo">
+            <div class="linha-palavra">${esc(s.palavra || s.tipo || 'Sem palavra')}</div>
+            ${detalhes ? `<div class="linha-sub">${detalhes}</div>` : ''}
+            ${s.notas ? `<div class="linha-nota">${esc(s.notas)}</div>` : ''}
           </div>
-          ${acoesBar([
-            { icone: 'editar', texto: 'Editar', onclick: `openEditServico(${realIdx})` },
-            { icone: 'apagar', texto: 'Apagar', onclick: `delServico(${realIdx})`, classe: 'perigo' }
-          ])}`;
-        body.appendChild(row);
-      });
+          <div class="linha-pills">
+            ${s.tipo ? `<span class="pill" style="${corTile(color)}">${esc(s.tipo)}</span>` : ''}
+            ${s._eventoRef ? '<span class="pill neutra">agenda</span>' : ''}
+          </div>
+          ${acoesBtn()}
+        </div>
+        ${acoesBar([
+          { icone: 'editar', texto: 'Editar', onclick: `openEditServico(${realIdx})` },
+          { icone: 'apagar', texto: 'Apagar', onclick: `delServico(${realIdx})`, classe: 'perigo' }
+        ])}
+      </div>`;
+    };
 
-      header.onclick = () => {
-        const aberto = section.classList.toggle('aberto');
-        header.setAttribute('aria-expanded', String(aberto));
-      };
+    // ── Agrupar por mês (mais recente primeiro) ──
+    const buscando = !!servBusca.trim();
+    const mesesHtml = (itens, arquivado) => {
+      const grupos = {};
+      itens.forEach(s => (grupos[s.data.slice(0,7)] = grupos[s.data.slice(0,7)] || []).push(s)); // "2026-03"
+      return Object.keys(grupos).sort((a,b) => b.localeCompare(a)).map(key => {
+        const [ano, mesStr] = key.split('-').map(Number);
+        const isPast = new Date(ano, mesStr, 1) <= hoje;
+        return gaveta('palavras-' + key, MESES_FULL[mesStr - 1] + (arquivado ? '' : ' ' + ano),
+          plural(grupos[key].length, 'registo', 'registos'), grupos[key].map(linhaHtml).join(''),
+          { aberta: !arquivado && !isPast, forcar: buscando });
+      }).join('');
+    };
 
-      section.appendChild(header);
-      section.appendChild(body);
-      container.appendChild(section);
-    });
+    container.innerHTML = porAno('palavras', list, s => s.data.slice(0,4), mesesHtml,
+      n => plural(n, 'registo', 'registos'), buscando);
   }
 
   function openNovoServico() {

@@ -10,6 +10,7 @@
     document.getElementById('tab-' + name).classList.add('active');
     // Show/hide FAB + agenda trigger
     document.getElementById('fab-btn').classList.toggle('visible', name !== 'dados');
+    gavetas = {}; // ao trocar de aba, as gavetas voltam a fechar
     if (name === 'mocidade') {
       const trackerTab = document.querySelector('.moc-inner-tab');
       if (trackerTab) setMocTab(trackerTab, 'tracker');

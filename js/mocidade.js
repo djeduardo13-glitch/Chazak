@@ -111,7 +111,7 @@
       return;
     }
 
-    container.innerHTML = list.map(s => {
+    container.innerHTML = porAno('presenca', list, s => s.data.slice(0,4), itens => itens.map(s => {
       const { presentes, ausentes, justificadas } = contarVisiveis(s.registros);
       const d = new Date(s.data + 'T00:00:00');
       const dateStr = d.toLocaleDateString('pt-BR', {day:'numeric', month:'long', year:'numeric'});
@@ -127,7 +127,7 @@
         </div>
         <span class="seta">${ic('dir')}</span>
       </div>`;
-    }).join('');
+    }).join(''), n => plural(n, 'reunião', 'reuniões'));
   }
 
   function openNovaSessaoPresenca() {
@@ -321,12 +321,29 @@
       jovens = jovens.filter(j => ['Jovem Moça','Jovem Moço'].includes(getGrupoAuto(j)));
     }
 
+    if (!jovens.length || !(db.presencas || []).length) {
+      container.innerHTML = `<div class="empty-state" style="padding:40px 0">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">Sem dados ainda</div>
+        <div class="empty-desc">Regista sessões de RDJ para veres o ranking.</div>
+      </div>`;
+      return;
+    }
+
+    // Cada ano tem o seu ranking: o atual em cima, os passados nas gavetas
+    container.innerHTML = porAno('ranking', db.presencas, s => s.data.slice(0,4),
+      (sessoes, arquivado) => rankingHtml(jovens, sessoes, arquivado ? '-' + sessoes[0].data.slice(0,4) : ''),
+      n => plural(n, 'reunião', 'reuniões'));
+  }
+
+  // Ranking de um conjunto de reuniões. sufixo: distingue os ids de cada ano.
+  function rankingHtml(jovens, presencas, sufixo) {
     const comDados = [];
     const semDados = [];
 
     jovens.forEach(j => {
       let total = 0, presentes = 0;
-      (db.presencas || []).forEach(s => {
+      presencas.forEach(s => {
         const regs = s.registros || {};
         let st = regs[j.name];
         if (st === undefined) {
@@ -344,15 +361,6 @@
         semDados.push({ nome: j.name });
       }
     });
-
-    if (!comDados.length && !semDados.length) {
-      container.innerHTML = `<div class="empty-state" style="padding:40px 0">
-        <div class="empty-icon">📊</div>
-        <div class="empty-title">Sem dados ainda</div>
-        <div class="empty-desc">Regista sessões de RDJ para veres o ranking.</div>
-      </div>`;
-      return;
-    }
 
     // ── Faixas ──
     const FAIXAS = [
@@ -395,7 +403,7 @@
     FAIXAS.forEach(f => {
       const lista = grupos[f.id];
       if (!lista.length) return;
-      html += faixaHtml(f.id, f.label, f.color, lista.length, lista.map(r => `
+      html += faixaHtml(f.id + sufixo, f.label, f.color, lista.length, lista.map(r => `
         <div class="item"><div class="linha">
           <div class="linha-corpo"><div class="linha-titulo">${esc(r.nome)}</div><div class="linha-sub">${r.presentes} de ${r.total} reuniões</div></div>
           <b class="pct" style="color:${f.color}">${r.pct}%</b>
@@ -404,11 +412,11 @@
 
     // ── Sem registos (colapsável, fechado por padrão) ──
     if (semDados.length) {
-      html += faixaHtml('semdados', 'Sem registos ainda', '#A39A94', semDados.length, semDados.map(r => `
+      html += faixaHtml('semdados' + sufixo, 'Sem registos ainda', '#A39A94', semDados.length, semDados.map(r => `
         <div class="item"><div class="linha"><div class="linha-corpo"><div class="linha-titulo">${esc(r.nome)}</div></div></div></div>`).join(''));
     }
 
-    container.innerHTML = html;
+    return html;
   }
 
   function toggleFaixaPresenca(id) {
@@ -1134,7 +1142,7 @@
       return;
     }
     const sorted = db.viagens.map((v,i)=>({...v,_idx:i})).sort((a,b)=>new Date(b.dataIda)-new Date(a.dataIda));
-    container.innerHTML = sorted.map(v => {
+    container.innerHTML = porAno('viagens', sorted, v => (v.dataIda||'').slice(0,4), itens => itens.map(v => {
       const dateStr = v.dataIda ? fmtDate(v.dataIda) + (v.dataVolta && v.dataVolta !== v.dataIda ? ' → '+fmtDate(v.dataVolta) : '') : '';
       const totalPart = (v.convidados||[]).length;
       const confirmados = (v.convidados||[]).filter(c=>c.confirmado).length;
@@ -1152,7 +1160,7 @@
         </div>
         <span class="seta">${ic('dir')}</span>
       </div>`;
-    }).join('');
+    }).join(''), n => plural(n, 'viagem', 'viagens'));
   }
 
   // ── VIAGEM DETAIL ──
@@ -2093,7 +2101,7 @@
       return;
     }
 
-    container.innerHTML = list.map((idea, i) => {
+    container.innerHTML = porAno('ideias', list, i => new Date(i.criado).getFullYear() || '', itens => itens.map(idea => {
       const realIdx = db.ideias.indexOf(idea);
       const d = new Date(idea.criado);
       const dateStr = d.toLocaleDateString('pt-BR', {day:'numeric', month:'short', year:'numeric'});
@@ -2116,7 +2124,7 @@
           { icone: 'apagar', texto: 'Apagar', onclick: `delIdeia(${realIdx})`, classe: 'perigo' }
         ])}
       </div>`;
-    }).join('');
+    }).join(''), n => plural(n, 'ideia', 'ideias'), !!ideiaTagFilter);
   }
 
   function setIdeiaTagFilter(tag) {
@@ -2334,7 +2342,8 @@
       </div>`;
       return;
     }
-    container.innerHTML = db.encontros.map((enc, i) => {
+    container.innerHTML = porAno('encontros', db.encontros, e => (e.data||'').slice(0,4), itens => itens.map(enc => {
+      const i = db.encontros.indexOf(enc);
       const [y,m,d] = enc.data.split('-');
       const dateStr = `${d}/${m}/${y}`;
       const presentes = (enc.presentes || []);
@@ -2355,6 +2364,6 @@
           { icone: 'apagar', texto: 'Apagar', onclick: `deleteEncontro(${i})`, classe: 'perigo' }
         ])}
       </div>`;
-    }).join('');
+    }).join(''), n => plural(n, 'encontro', 'encontros'));
   }
 
