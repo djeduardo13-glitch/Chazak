@@ -70,4 +70,4 @@ Ficheiros estáticos (HTML + CSS + JS) — sem dependências, sem build, funcion
 
 ## Versão
 
-**v5.13.0** — Dezembro 2026
+**v5.12.2** — Dezembro 2026

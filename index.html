@@ -309,7 +309,7 @@
     <section id="sec-dados" class="section">
       <!-- SOBRE O APP -->
       <div class="lista dados-sobre">
-        <div><span>Versão</span><b>5.13.0</b></div>
+        <div><span>Versão</span><b>5.12.2</b></div>
         <div><span>Jovens ativos</span><b id="stat-jovens">0</b></div>
         <div><span>Inativos</span><b id="stat-inativos">0</b></div>
       </div>
@@ -693,6 +693,7 @@
     <!-- ABA PERFIL -->
     <div id="perfil-tab-perfil">
       <div id="perfil-info-rows"></div>
+      <div id="perfil-anos"></div>
       <div style="margin-top:16px;background:var(--bg);border:1px dashed var(--border);border-radius:12px;padding:12px;text-align:center;font-size:12px;color:var(--muted)">📊 Ranking de presença — em breve</div>
     </div>
 
@@ -710,6 +711,17 @@
 
     <div class="form-actions" style="margin-top:16px">
       <button class="btn-cancel" onclick="closeModal('modal-perfil')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: O MEU ANO (resumo do ano de um jovem) -->
+<div class="modal-overlay" id="modal-meu-ano">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="meu-ano-corpo"></div>
+    <div class="form-actions" style="margin-top:16px">
+      <button class="btn-cancel" onclick="closeModal('modal-meu-ano')">Fechar</button>
     </div>
   </div>
 </div>
