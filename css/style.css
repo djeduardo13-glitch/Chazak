@@ -365,7 +365,7 @@
     }
     .form-actions { display: flex; gap: 10px; margin-top: 20px; flex-shrink: 0; }
     @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 100px; margin: 0 auto 20px; }
+    .modal-handle { flex-shrink: 0; width: 40px; height: 4px; background: var(--border); border-radius: 100px; margin: 0 auto 20px; }
     .modal-title { font-family: 'Lora', serif; font-size: 19px; font-weight: 600; margin-bottom: 20px; }
 
     .form-field { margin-bottom: 16px; }
@@ -654,3 +654,18 @@
     .grupo.ano > .grupo-corpo { padding-bottom: 8px; }
     .grupo.ano > .grupo-corpo > .grupo, .grupo.ano > .grupo-corpo > .lista, .grupo.ano > .grupo-corpo > .moc-stats { box-shadow: none; margin-bottom: 5px; border-radius: 13px; }
     .grupo.ano > .grupo-corpo > :last-child { margin-bottom: 0; }
+
+    /* ── O MEU ANO (perfil do jovem) ── */
+    .meu-ano-btn { width: 100%; min-height: 48px; margin-top: 12px; padding: 0 14px; display: flex; align-items: center; gap: 10px; border: none; border-radius: 14px; background: var(--accent3); color: white; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .meu-ano-btn span { flex: 1; text-align: left; }
+    .meu-ano-capa { background: var(--accent3); color: white; border-radius: 18px; padding: 18px 16px 16px; }
+    .meu-ano-nome { font-size: 13.5px; overflow-wrap: anywhere; }
+    .meu-ano-titulo { font-family: 'Lora', serif; font-size: 28px; line-height: 34px; font-weight: 600; }
+    .meu-ano-nums { display: flex; gap: 28px; margin-top: 12px; font-size: 13px; }
+    .meu-ano-nums b { display: block; font-size: 26px; line-height: 30px; }
+    .meu-ano-bat { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: #3D6B4F1A; }
+    .meu-ano-bat > span { font-size: 22px; }
+    .meu-ano-bat b { display: block; font-size: 15px; }
+    .meu-ano-bat small { font-size: 12.5px; color: var(--muted); }
+    .meu-ano-sec { margin: 16px 0 6px; font-size: 14px; font-weight: 700; }
+    .meu-ano-vazio { padding: 22px 0 6px; text-align: center; font-size: 13.5px; color: var(--muted); }
