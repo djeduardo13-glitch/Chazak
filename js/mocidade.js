@@ -830,6 +830,7 @@
     const j = db.jovens[idx];
     const container = document.getElementById('perfil-info-rows');
     if (!container) return;
+    renderPerfilAnos(idx);
     const linhas = [];
     if (j.ativo === false) {
       let estadoIcone = '🚫', estadoTexto = 'Inativo';
@@ -869,6 +870,118 @@
     if (j.obs) {
       container.innerHTML += `<div style="padding:10px 0 0;font-size:12px;color:var(--muted);font-style:italic">${esc(j.obs)}</div>`;
     }
+  }
+
+  // ── O MEU ANO — resumo do ano de cada jovem (só de leitura, calculado na hora) ──
+  const PRIMEIRO_ANO_RESUMO = 2026;
+
+  // 'dd/mm/aaaa' ou 'aaaa-mm-dd' → 'aaaa-mm-dd' ('' se não tiver ano)
+  function dataIso(d) {
+    let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+    if (m) return m[0];
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((d || '').trim());
+    return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : '';
+  }
+  function hojeIso() {
+    const h = new Date();
+    return `${h.getFullYear()}-${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`;
+  }
+
+  // Viagens, encontros e batismo de um jovem num ano. Só conta o que já aconteceu.
+  function resumoDoAno(j, ano) {
+    const hoje = hojeIso();
+    const noAno = iso => iso.slice(0,4) === String(ano) && iso <= hoje;
+    const eOJovem = (nome, id) => id ? id === j.id : (nome || '').trim().toLowerCase() === j.name.toLowerCase();
+    const estaEm = (nomes, ids) => (nomes || []).some((n, i) => n && eOJovem(n, (ids || [])[i]));
+
+    // Viagens: quem está nos carros + quem tem a viagem registada na ficha, sem repetir
+    const registos = (j.interactions || []).filter(i => i.tipo === 'viagem');
+    const usados = new Set();
+    const viagens = [];
+    (db.viagens || []).forEach(v => {
+      const vid = v.id || ('v_' + (v.dataIda||'') + '_' + (v.destino||'').replace(/\s/g,''));
+      const meus = registos.filter(i => i.viagemId === vid);
+      meus.forEach(i => usados.add(i));
+      const nosCarros = estaEm(v.meuCarro?.passageiros, v.meuCarro?.passageirosIds)
+        || (v.carros || []).some(c => eOJovem(c.motorista, c.motoristaId) || estaEm(c.passageiros, c.passageirosIds));
+      const data = dataIso(v.dataIda);
+      if ((meus.length || nosCarros) && noAno(data)) {
+        viagens.push({ data, fim: dataIso(v.dataVolta), titulo: v.destino || v.evento || 'Viagem', sub: v.destino ? (v.evento || '') : '' });
+      }
+    });
+    registos.forEach(i => {
+      const data = dataIso(i.date);
+      if (usados.has(i) || !noAno(data) || viagens.some(v => v.data === data)) return;
+      viagens.push({ data, fim: '', titulo: i.note || i.desc || 'Viagem', sub: '' });
+    });
+
+    const encontros = (db.encontros || [])
+      .filter(e => noAno(dataIso(e.data)) && estaEm(e.presentes, e.presentesIds))
+      .map(e => ({ data: dataIso(e.data), titulo: e.nome || 'Encontro', sub: '' }));
+
+    const porData = (a, b) => a.data.localeCompare(b.data);
+    let batismo = null;
+    const bat = dataIso(j.batismo);
+    if (bat && Number(bat.slice(0,4)) <= ano) {
+      const data = ano + bat.slice(4);
+      batismo = { anos: ano - Number(bat.slice(0,4)), data, passou: data <= hoje };
+    }
+    return { viagens: viagens.sort(porData), encontros: encontros.sort(porData), batismo };
+  }
+
+  // Um botão por ano no perfil. O ano em curso aparece assim que houver algo registado.
+  function renderPerfilAnos(idx) {
+    const el = document.getElementById('perfil-anos');
+    if (!el) return;
+    const j = db.jovens[idx];
+    const atual = new Date().getFullYear();
+    const anos = [];
+    for (let a = Math.max(atual, PRIMEIRO_ANO_RESUMO); a >= PRIMEIRO_ANO_RESUMO; a--) {
+      const r = resumoDoAno(j, a);
+      if (a === PRIMEIRO_ANO_RESUMO || r.viagens.length || r.encontros.length || (r.batismo && r.batismo.passou)) anos.push(a);
+    }
+    el.innerHTML = anos.map(a => `<button class="meu-ano-btn" onclick="openMeuAno(${idx},${a})">${ic('estrela')}<span>O meu ${a}</span>${ic('dir')}</button>`).join('');
+  }
+
+  function openMeuAno(idx, ano) {
+    const j = db.jovens[idx];
+    const corpo = document.getElementById('meu-ano-corpo');
+    if (!j || !corpo) return;
+    const { viagens, encontros, batismo } = resumoDoAno(j, ano);
+    const dia = iso => iso.split('-').reverse().join('/');
+    const linhas = lista => lista.map(x => `<div class="linha">
+        ${dataTile(x.data, '#3D6B4F')}
+        <div class="linha-corpo">
+          <div class="linha-palavra">${esc(x.titulo)}</div>
+          ${x.sub ? `<div class="linha-sub">${esc(x.sub)}</div>` : ''}
+          <div class="linha-sub">${dia(x.data)}${x.fim && x.fim !== x.data ? ' → ' + dia(x.fim) : ''}</div>
+        </div>
+      </div>`).join('');
+    const bloco = (titulo, lista) => lista.length ? `<div class="meu-ano-sec">${titulo}</div><div class="lista item">${linhas(lista)}</div>` : '';
+
+    let bat = '';
+    if (batismo) {
+      const batizado = j.genero === 'F' ? 'batizada' : 'batizado';
+      const texto = batismo.anos === 0
+        ? (batismo.passou ? 'Batizou-se este ano' : 'Batiza-se este ano')
+        : `${batismo.passou ? 'Fez' : 'Faz'} ${plural(batismo.anos, 'ano', 'anos')} de ${batizado}`;
+      bat = `<div class="meu-ano-bat"><span aria-hidden="true">🙏</span><div><b>${texto}</b><small>${dia(batismo.data)}</small></div></div>`;
+    }
+    corpo.innerHTML = `
+      <div class="meu-ano-capa">
+        <div class="meu-ano-nome">${esc(j.name)}</div>
+        <div class="meu-ano-titulo">O meu ${ano}</div>
+        <div class="meu-ano-nums">
+          <div><b>${viagens.length}</b>${viagens.length === 1 ? 'viagem' : 'viagens'}</div>
+          <div><b>${encontros.length}</b>${encontros.length === 1 ? 'encontro' : 'encontros'}</div>
+        </div>
+      </div>
+      ${bat}
+      ${bloco('Viagens', viagens)}
+      ${bloco('Encontros', encontros)}
+      ${viagens.length || encontros.length ? '' : `<div class="meu-ano-vazio">Sem viagens nem encontros registados em ${ano}.</div>`}`;
+    openModal('modal-meu-ano');
+    document.querySelector('#modal-meu-ano .modal-sheet').scrollTop = 0;
   }
 
   // ── IRMÃOS — gestão (adicionar/remover) fica só dentro do Editar Jovem ──
